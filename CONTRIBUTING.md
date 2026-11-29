@@ -1,4 +1,4 @@
-﻿# Contributing
+# Contributing
 
 ## Daily workflow
 
@@ -18,3 +18,15 @@
 
 - `.venv/`, `__pycache__/`, API keys or passwords.
 - Large new data files without telling the team first.
+
+## Final test window rule (agreed Nov 30)
+
+- Test windows: weekly from 2025-01-01, daily from 2026-08-20 (see `W_SPLIT` and `D_SPLIT` in `gaslab/pipeline.py`).
+- All tuning, model selection and ablations use train and validation windows only.
+- The test windows are scored once, at the end, after the team agrees on the final model.
+- Orville and Yixin check on Sat Dec 5 that no result before then used the test window.
+- A change to `W_SPLIT` or `D_SPLIT` needs the whole team's agreement in the group chat first.
+
+## Meetings
+
+Notes go in `meetings/YYYY-MM-DD.md`: who came, decisions, owners with dates, open questions.
