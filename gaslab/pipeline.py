@@ -66,7 +66,8 @@ def daily_dataset(f=None, weekly_mu_pct=None, train_end=None, extend_to=None):
 
 def run_daily(df, lookback=7, units=(16,), dropout=0.3, l2=1e-3, lr=3e-3, seed=0, head="gauss", feats=None, epochs=600,
               split=None, live_rows=()):
-    feats = feats or (D.DAILY_FEATS if head == "t" else [c for c in D.DAILY_FEATS if c != "garch_sd"])
+    feats = feats or (D.DAILY_FEATS if head in ("t", "t_feat") else [c for c in D.DAILY_FEATS if c != "garch_sd"])
+    if head == "t": assert feats[-1] == "garch_sd", "head='t' anchors the scale on the LAST feature, which must be garch_sd"
     X, y, idx = D.sequences(df, feats, lookback, allow_missing_y=live_rows)
     tr, va, te = split_masks(idx, split or D_SPLIT)
     tr &= ~np.isnan(y); va &= ~np.isnan(y)

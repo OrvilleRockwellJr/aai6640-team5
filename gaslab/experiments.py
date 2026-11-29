@@ -135,6 +135,53 @@ def daily_stage(weekly_mu, lookbacks=(7, 14), heads=("gauss", "t")):
     return dict(df=df, garch=gpar, ecm_beta=beta, contracts=c, runs=runs, res=res, table=tab)
 
 
+ABLATION_ARMS = {   # arm -> (run_daily head, features or None for the head's default)
+    "A2 Gaussian LSTM":                          ("gauss", None),
+    "A3 Student-t LSTM, no GARCH":               ("t_nog", None),
+    "A4 Student-t LSTM + GARCH feature, no anchor": ("t_feat", None),
+    "A5 GARCH-LSTM-t (main)":                    ("t", None),
+    "A6 GARCH-LSTM-t, no w_drift":               ("t", [c for c in D.DAILY_FEATS if c != "w_drift"]),
+}
+
+
+def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
+    """Model-complexity ablation on the daily KXAAAGASD model (reports/ablation_plan_draft.md).
+    A0 baselines and A1 GARCH(1,1)-t alone come from daily_stage's set-up; A2-A6 are LSTM arms trained with the
+    same split, lookback and seeds; A7 (single seed vs x3) is read off the A5 seed rows. Scored on VA and TE only:
+    the holdout HO is never touched (split_masks caps everything at TEST_END).
+    Returns ensemble table, per-seed table and a per-arm seed summary (mean and sd over seeds)."""
+    arms = arms or ABLATION_ARMS; rngs = rngs or {"val": VA, "test": TE}
+    df, gpar = P.daily_dataset(weekly_mu_pct=weekly_mu)
+    c = P.daily_contracts_with_prev(); c = c[c.y.notna()]
+    base, _ = P.daily_baselines(df)
+    res = {f"A0 {k}": v for k, v in base.items()}
+    nu = float(gpar["nu"]); ok = df.dropna(subset=["y", "garch_sd"]).index
+    res["A1 GARCH(1,1)-t alone"] = pd.DataFrame({"mu": 0.0, "scale": df.loc[ok, "garch_sd"] * np.sqrt((nu - 2) / nu), "df": nu}, index=ok)
+    runs, seed_rows = {}, []
+    for arm, (head, feats) in arms.items():
+        runs[arm] = []
+        for s in SEEDS:
+            print(f"  {arm}  seed {s}", flush=True)
+            r = P.run_daily(df, head=head, seed=s, lookback=lookback, feats=feats); runs[arm].append(r)
+            t = _rows({arm: r["dist"]}, df["y"], rngs, c); t["seed"] = s; t["epochs"] = len(r["hist"]["loss"])
+            seed_rows.append(t)
+        res[f"{arm} (x3)"] = P.ensemble(runs[arm])
+    seeds = pd.concat(seed_rows, ignore_index=True)
+    table = _rows(res, df["y"], rngs, c)
+    mk = [{"model": "Kalshi market (9 a.m., 1 h after open)", "split": lab, **E.market_metrics(c[c.date.isin(df.loc[a:b].index)])[0]}
+          for lab, (a, b) in rngs.items()]
+    table = pd.concat([table, pd.DataFrame(mk)], ignore_index=True)
+    cols = ["NLL", "CRPS", "MAE", "cov80", "brier", "logloss", "accuracy"]
+    summary = seeds.groupby(["model", "split"], sort=False)[cols].agg(["mean", "std"])
+    summary.columns = [f"{a}_{b}" for a, b in summary.columns]; summary = summary.reset_index()
+    if out:
+        out = Path(out); out.mkdir(exist_ok=True)
+        table.to_csv(out / "ablation_daily.csv", index=False)
+        seeds.to_csv(out / "ablation_daily_seeds.csv", index=False)
+        summary.to_csv(out / "ablation_daily_summary.csv", index=False)
+    return dict(df=df, garch=gpar, contracts=c, runs=runs, res=res, table=table, seeds=seeds, summary=summary)
+
+
 def final_daily(ds, name="GARCH-LSTM-t lb7 (x3)"):
     """Final signal = model, plus a market-blended version. The blend is fitted on a calibration window
     (Aug 20 - Sep 19) and scored only on the later, untouched window (Sep 20 - Oct 19)."""

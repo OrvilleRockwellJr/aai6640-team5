@@ -58,7 +58,8 @@ def build_lstm(lookback, n_feat, units=(32, 16), dropout=0.2, l2=1e-4, dense=16,
     if head == "gauss":
         scale = keras.layers.Lambda(lambda z: tf.nn.softplus(z) + 1e-3)(s_raw)
         out = keras.layers.Concatenate()([mu, scale])
-    elif head == "t_nog":  # Student-t head WITHOUT the GARCH input (ablation: isolates the GARCH effect)
+    elif head in ("t_nog", "t_feat"):  # Student-t head, scale NOT anchored on GARCH sd (ablation).
+        # t_nog: no GARCH input at all; t_feat: GARCH sd is an ordinary (standardised) input feature.
         scale = keras.layers.Lambda(lambda z: tf.nn.softplus(z) + 0.05)(s_raw)
         nu = keras.layers.Lambda(lambda z: 2.5 + tf.nn.softplus(z))(keras.layers.Dense(1)(h))
         out = keras.layers.Concatenate()([mu, scale, nu])
