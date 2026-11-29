@@ -174,12 +174,68 @@ def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
     cols = ["NLL", "CRPS", "MAE", "cov80", "brier", "logloss", "accuracy"]
     summary = seeds.groupby(["model", "split"], sort=False)[cols].agg(["mean", "std"])
     summary.columns = [f"{a}_{b}" for a, b in summary.columns]; summary = summary.reset_index()
+    dists = {**res, **{f"{arm} seed {i}": r["dist"] for arm in runs for i, r in enumerate(runs[arm])}}
+    lo, hi = min(a for a, _ in rngs.values()), max(b for _, b in rngs.values())
+    dists = pd.concat([d.loc[lo:hi].assign(model=k) for k, d in dists.items()]).rename_axis("date").reset_index()
+    dists["y_pct"] = df["y"].reindex(dists.date).values * 100
     if out:
         out = Path(out); out.mkdir(exist_ok=True)
         table.to_csv(out / "ablation_daily.csv", index=False)
         seeds.to_csv(out / "ablation_daily_seeds.csv", index=False)
         summary.to_csv(out / "ablation_daily_summary.csv", index=False)
-    return dict(df=df, garch=gpar, contracts=c, runs=runs, res=res, table=table, seeds=seeds, summary=summary)
+        dists.to_csv(out / "ablation_daily_dists.csv", index=False)
+    return dict(df=df, garch=gpar, contracts=c, runs=runs, res=res, table=table, seeds=seeds, summary=summary, dists=dists)
+
+
+ABLATION_PAIRS = [   # (question, A, B): the difference reported is A - B, so negative = A is better
+    ("Student-t head (A3 vs A2)", "A3 Student-t LSTM, no GARCH (x3)", "A2 Gaussian LSTM (x3)"),
+    ("GARCH as a feature (A4 vs A3)", "A4 Student-t LSTM + GARCH feature, no anchor (x3)", "A3 Student-t LSTM, no GARCH (x3)"),
+    ("GARCH scale anchor (A5 vs A4)", "A5 GARCH-LSTM-t (main) (x3)", "A4 Student-t LSTM + GARCH feature, no anchor (x3)"),
+    ("All GARCH parts (A5 vs A3)", "A5 GARCH-LSTM-t (main) (x3)", "A3 Student-t LSTM, no GARCH (x3)"),
+    ("LSTM over GARCH alone (A5 vs A1)", "A5 GARCH-LSTM-t (main) (x3)", "A1 GARCH(1,1)-t alone"),
+    ("Weekly drift input (A5 vs A6)", "A5 GARCH-LSTM-t (main) (x3)", "A6 GARCH-LSTM-t, no w_drift (x3)"),
+    ("Main model over Daily ECM (A5 vs A0)", "A5 GARCH-LSTM-t (main) (x3)", "A0 Daily ECM"),
+    ("x3 ensemble over seed 0 (A7)", "A5 GARCH-LSTM-t (main) (x3)", "A5 GARCH-LSTM-t (main) seed 0"),
+]
+
+
+def _per_day(d, contracts):
+    """Per settlement day: NLL of the realised change, and the summed Brier / log loss over that day's strikes."""
+    nll = -E.logpdf(d.y_pct.values, d.mu.values, d.scale.values, d.df.values)
+    out = pd.DataFrame({"nll": nll}, index=d.index)
+    c = E.price_ladder(contracts[contracts.date.isin(d.index)], d[["mu", "scale", "df"]])
+    c["br"] = (c.p - c.y) ** 2; c["ll"] = -(c.y * np.log(c.p) + (1 - c.y) * np.log(1 - c.p))
+    g = c.groupby("date").agg(br=("br", "sum"), ll=("ll", "sum"), k=("br", "size"))
+    return out.join(g, how="left").fillna({"br": 0.0, "ll": 0.0, "k": 0})
+
+
+def ablation_bootstrap(dists, contracts, pairs=None, rngs=None, n=5000, seed=0):
+    """Paired day-block bootstrap of A - B. Whole settlement days are resampled (all strikes of a day move together),
+    the same resampled days for both models. NLL is the mean over days; Brier and log loss are per contract.
+    Negative difference = A is better. p is the two-sided bootstrap p-value for 'no difference'. Seed-to-seed
+    training noise is NOT included (see ablation_daily_summary.csv for that)."""
+    pairs = pairs or ABLATION_PAIRS; rngs = rngs or {"val": VA, "test": TE}
+    dd = {k: g.set_index("date").sort_index() for k, g in dists.groupby("model")}
+    rows = []
+    for lab, (lo, hi) in rngs.items():
+        for q, a, b in pairs:
+            A = _per_day(dd[a].loc[lo:hi].dropna(subset=["mu", "y_pct"]), contracts)
+            B = _per_day(dd[b].loc[lo:hi].dropna(subset=["mu", "y_pct"]), contracts)
+            days = A.index.intersection(B.index); A, B = A.loc[days], B.loc[days]
+            assert (A.k == B.k).all(), f"{a} and {b} priced different contracts"
+            diff = pd.DataFrame({"nll": A.nll - B.nll, "br": A.br - B.br, "ll": A.ll - B.ll, "k": A.k})
+            rng = np.random.default_rng(seed); idx = rng.integers(0, len(days), (n, len(days)))
+            D_ = diff.values; K = D_[:, 3][idx].sum(1)
+            boot = {"NLL": D_[:, 0][idx].mean(1), "Brier": D_[:, 1][idx].sum(1) / K, "logloss": D_[:, 2][idx].sum(1) / K}
+            point = {"NLL": diff.nll.mean(), "Brier": diff.br.sum() / diff.k.sum(), "logloss": diff.ll.sum() / diff.k.sum()}
+            for m, bs in boot.items():
+                p = 2 * min((bs <= 0).mean(), (bs >= 0).mean())
+                rows.append({"split": lab, "question": q, "metric": m, "A_minus_B": point[m],
+                             "ci95_low": np.percentile(bs, 2.5), "ci95_high": np.percentile(bs, 97.5),
+                             "p_boot": min(p, 1.0), "days": len(days), "contracts": int(diff.k.sum())})
+    t = pd.DataFrame(rows)
+    t["verdict"] = np.where(t.ci95_high < 0, "A better", np.where(t.ci95_low > 0, "B better", "no clear difference"))
+    return t
 
 
 def final_daily(ds, name="GARCH-LSTM-t lb7 (x3)"):

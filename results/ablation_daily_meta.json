@@ -1,6 +1,6 @@
 {
- "run_utc": "2026-11-29 15:49",
- "git_commit": "0e5f906",
+ "run_utc": "2026-11-29 16:07",
+ "git_commit": "2ff2486",
  "uncommitted_changes": true,
  "data_fingerprint": "19756a31056d",
  "weekly_cfg": {
@@ -23,5 +23,5 @@
    "2026-10-19"
   ]
  },
- "minutes": 16.9
+ "minutes": 15.4
 }
