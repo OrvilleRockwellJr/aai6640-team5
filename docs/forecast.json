@@ -1,142 +1,134 @@
 {
- "generated_utc": "2026-12-01 03:14",
+ "generated_utc": "2026-12-02 11:21",
  "model": "GARCH-LSTM-t (3-seed ensembles: weekly EIA retail model feeding a daily AAA model)",
- "target_date": "2026-12-01",
- "last_aaa_date": "2026-11-30",
- "last_aaa": 3.5065,
+ "target_date": "2026-12-03",
+ "last_aaa_date": "2026-12-02",
+ "last_aaa": 3.4961,
  "trained_through": "2026-11-03",
- "wholesale_stale_days": 5,
- "forecast": 3.4925651798211614,
- "change_cents": -1.3934820178838514,
+ "wholesale_stale_days": 7,
+ "forecast": 3.4955180885525348,
+ "change_cents": -0.05819114474654441,
  "interval80": [
-  3.4845999847356666,
-  3.500548581970029
+  3.48064277250292,
+  3.510456977637948
  ],
  "interval95": [
-  3.4788594196447997,
-  3.5063249369658838
+  3.46698426728323,
+  3.524286747621339
  ],
- "prob_up": 0.024002885936854956,
- "prob_down": 0.975997114063145,
- "within_half_cent": 0.6008463213496527,
+ "prob_up": 0.47669028320431117,
+ "prob_down": 0.5233097167956888,
+ "within_half_cent": 0.37693530346561316,
  "dist": {
-  "mu_pct": -0.3981914222240448,
-  "scale_pct": 0.15646836161613464,
-  "df": 5.410919189453125
+  "mu_pct": -0.016645973548293114,
+  "scale_pct": 0.2630270719528198,
+  "df": 3.116469383239746
  },
  "ladder": [
   {
+   "strike": 3.455,
+   "model_p": 0.9902,
+   "market_last": 0.0,
+   "volume": 0.0
+  },
+  {
+   "strike": 3.46,
+   "model_p": 0.9859,
+   "market_last": 0.0,
+   "volume": 0.0
+  },
+  {
    "strike": 3.465,
-   "model_p": 0.9984,
-   "market_last": 0.99,
-   "volume": 2124.77
+   "model_p": 0.9789,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.47,
-   "model_p": 0.9962,
-   "market_last": 0.99,
-   "volume": 21144.7
+   "model_p": 0.9671,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.475,
-   "model_p": 0.9895,
-   "market_last": 0.99,
-   "volume": 122611.68
+   "model_p": 0.9461,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.48,
-   "model_p": 0.9672,
-   "market_last": 0.99,
-   "volume": 150271.08
+   "model_p": 0.9071,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.485,
-   "model_p": 0.8899,
-   "market_last": 0.89,
-   "volume": 157517.87
+   "model_p": 0.8339,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.49,
-   "model_p": 0.6715,
-   "market_last": 0.11,
-   "volume": 339835.36
+   "model_p": 0.7055,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.495,
-   "model_p": 0.3366,
-   "market_last": 0.01,
-   "volume": 220802.07
+   "model_p": 0.5208,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.5,
-   "model_p": 0.114,
-   "market_last": 0.01,
-   "volume": 101982.76
+   "model_p": 0.3292,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.505,
-   "model_p": 0.0342,
-   "market_last": 0.01,
-   "volume": 16369.35
+   "model_p": 0.1881,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.51,
-   "model_p": 0.011,
-   "market_last": 0.01,
-   "volume": 4994.38
+   "model_p": 0.1053,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.515,
-   "model_p": 0.004,
-   "market_last": 0.01,
-   "volume": 4085.19
+   "model_p": 0.0608,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.52,
-   "model_p": 0.0016,
-   "market_last": 0.01,
-   "volume": 3135.0
+   "model_p": 0.0369,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.525,
-   "model_p": 0.0008,
-   "market_last": 0.01,
-   "volume": 3060.0
+   "model_p": 0.0235,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.53,
-   "model_p": 0.0004,
-   "market_last": 0.01,
-   "volume": 3052.0
+   "model_p": 0.0157,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.535,
-   "model_p": 0.0002,
-   "market_last": 0.01,
-   "volume": 11.0
-  },
-  {
-   "strike": 3.54,
-   "model_p": 0.0001,
-   "market_last": 0.01,
-   "volume": 1.0
-  },
-  {
-   "strike": 3.545,
-   "model_p": 0.0001,
-   "market_last": 0.01,
-   "volume": 429.54
+   "model_p": 0.0109,
+   "market_last": 0.0,
+   "volume": 0.0
   }
  ],
  "history": [
-  {
-   "date": "2026-09-02",
-   "aaa": 4.1203
-  },
-  {
-   "date": "2026-09-03",
-   "aaa": 4.1436
-  },
   {
    "date": "2026-09-04",
    "aaa": 4.1474
@@ -488,6 +480,14 @@
   {
    "date": "2026-11-30",
    "aaa": 3.5065
+  },
+  {
+   "date": "2026-12-01",
+   "aaa": 3.4889
+  },
+  {
+   "date": "2026-12-02",
+   "aaa": 3.4961
   }
  ],
  "scorecard": {
