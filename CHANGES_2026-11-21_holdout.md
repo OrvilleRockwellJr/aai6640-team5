@@ -30,7 +30,7 @@ Nov 4–7 is removed because `tools/backtest_nov2026/` already scored those days
 - `data/kalshi_markets.csv`: 17 Oct 20 rows updated to settled, 170 rows
   added for Oct 21–30. No other rows changed.
 - `data/kalshi_holdout_book.csv` (new): bid/ask one hour after open, Oct 20 – Nov 20.
-- `.gitignore`: `results/holdout_access.log` is now tracked.
+- `.gitignore`: adds an exception for `results/holdout_access.log`, but the log is not committed (not tracked).
 - `README.md`: added the holdout rules.
 
 ## Rules from now on
