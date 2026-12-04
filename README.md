@@ -19,7 +19,7 @@ Team project: a GARCH-LSTM-t model for US retail gasoline prices (AAA daily and 
 
 The daily final test is the holdout `HO` in `gaslab/experiments.py`: Kalshi settlement days 2026-10-20 to 2026-11-20, minus 2026-11-04 to 2026-11-07 (already scored in `tools/backtest_nov2026`). The old test window `TE` (2026-08-20 to 2026-10-19) has been checked many times and is now development data.
 
-**All holdout scoring must go through `holdout_index()`.** It raises an error unless `results/FROZEN.json` exists and appends every call to `results/holdout_access.log` (not committed). Score the holdout with the pipeline models (trained through 2026-06-30, early stopping on validation), never with `model/`, which was trained on data through 2026-11-03. The test mask in `pipeline.split_masks` stops at 2026-10-19, so it never includes holdout days. Holdout settlements and the 9 a.m. bid/ask come from `tools/fetch_kalshi_history.py`.
+**All holdout scoring must go through `holdout_index()`.** It raises an error unless `results/FROZEN.json` exists and appends every call to `results/holdout_access.log` (committed). Score the holdout with the pipeline models (trained through 2026-06-30, early stopping on validation), never with `model/`, which was trained on data through 2026-11-03. The test mask in `pipeline.split_masks` stops at 2026-10-19, so it never includes holdout days. Holdout settlements and the 9 a.m. bid/ask come from `tools/fetch_kalshi_history.py`.
 
 ## Front end (web demo, calendar and dashboard)
 
