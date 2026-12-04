@@ -3,7 +3,7 @@
   "about": "Every row is a forecast made before its actual was known. heldout = model fitted through Jun 30 2026; oos = shipped model, data available the day before; live = frozen by the daily update job.",
   "price": "AAA national average regular, $/gal",
   "repo": "https://github.com/OrvilleRockwellJr/aai6640-team5",
-  "updated_utc": "2026-12-03 15:20"
+  "updated_utc": "2026-12-04 21:14"
  },
  "days": [
   {
@@ -1578,6 +1578,21 @@
    "mu_pct": -0.0305,
    "scale_pct": 0.15189,
    "df": 3.3443,
+   "actual": 3.4956,
+   "source": "live"
+  },
+  {
+   "date": "2026-12-05",
+   "prev": 3.4956,
+   "pred": 3.4871,
+   "lo80": 3.481,
+   "hi80": 3.4933,
+   "lo95": 3.4761,
+   "hi95": 3.4982,
+   "prob_up": 0.0512,
+   "mu_pct": -0.24232,
+   "scale_pct": 0.11716,
+   "df": 4.3139,
    "actual": null,
    "source": "live"
   }
