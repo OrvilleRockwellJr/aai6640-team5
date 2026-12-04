@@ -38,7 +38,7 @@
 | 中 | `experiments.WTE = 2025-01-01..2027-12-31`（`weekly_stage1`、`plot_pit`、`error_by_regime`） | 每週模型的 test 評估範圍涵蓋 HO 的週次。這不在 ablation 的流程裡，但仍是漏洞。 |
 | 中 | `tools/backtest_nov2026/`、`tools/fetch_kalshi_history.py` | 前者已經對 11-04–07 評分，所以這幾天被排除；後者的預設範圍就是 HO。 |
 | 低 | `data.daily_frame`、`data.daily_contracts`（會併入 `kalshi_holdout_book.csv`） | 會把整個資料檔讀進記憶體，包含 HO，但 ablation 只在 VA/TE 切片評分。若規則嚴格到「連讀取都不行」，載入時就要先截在 10-19。 |
-| 注意 | `results/holdout_access.log`（未追蹤） | 有一筆 2026-11-29T04:21Z `REFUSED` 紀錄，purpose 欄是空的，表示有人呼叫過 `holdout_index()`，但被鎖擋下。CHANGES 檔說這個 log 會被追蹤（committed），實際上從未 commit。 |
+| 注意 | `results/holdout_access.log`（未追蹤） | 有一筆 2026-11-29T04:21Z `REFUSED` 紀錄，purpose 欄是空的，表示有人呼叫過 `holdout_index()`，但被鎖擋下。CHANGES 檔說這個 log 會被追蹤（committed），實際上從未 commit。（12-04 更新：已於 233bb8d commit 為稽核紀錄） |
 
 ablation 本身（`ablation_daily`、`ablation_bootstrap`）：訓練截至 06-30；GARCH、ECM、Scaler 只用 train 資料；評分只用 VA/TE 切片；`dists` 輸出到 10-19 為止。**沒有發現 ablation 讀取 HO 來訓練或評分。**
 
