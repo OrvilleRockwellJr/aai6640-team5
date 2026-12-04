@@ -10,10 +10,15 @@ ECM_W = ["d_retail", "up_gulf", "dn_gulf", "d_nyh", "d_brent", "ect"]
 ECM_D = ["d_aaa", "d_aaa_l2", "d_gulf", "d_brent", "ect", "w_drift"]
 
 
+TEST_END = "2026-10-19"   # last day of experiments.TE; the final holdout (experiments.HO) starts the day after
+
+
 def split_masks(idx, s, start=None):
+    """Train / validation / test masks. The test mask is capped at TEST_END for every split (weekly and daily), so it
+    can never include holdout days by accident; holdout dates come only from experiments.holdout_index()."""
     idx = pd.DatetimeIndex(idx)
     tr = (idx <= s["train_end"]) & ((idx >= start) if start else True)
-    va = (idx > s["train_end"]) & (idx <= s["val_end"]); te = idx > s["val_end"]
+    va = (idx > s["train_end"]) & (idx <= s["val_end"]); te = (idx > s["val_end"]) & (idx <= TEST_END)
     return tr, va, te
 
 
@@ -61,7 +66,8 @@ def daily_dataset(f=None, weekly_mu_pct=None, train_end=None, extend_to=None):
 
 def run_daily(df, lookback=7, units=(16,), dropout=0.3, l2=1e-3, lr=3e-3, seed=0, head="gauss", feats=None, epochs=600,
               split=None, live_rows=()):
-    feats = feats or (D.DAILY_FEATS if head == "t" else [c for c in D.DAILY_FEATS if c != "garch_sd"])
+    feats = feats or (D.DAILY_FEATS if head in ("t", "t_feat") else [c for c in D.DAILY_FEATS if c != "garch_sd"])
+    if head == "t": assert feats[-1] == "garch_sd", "head='t' anchors the scale on the LAST feature, which must be garch_sd"
     X, y, idx = D.sequences(df, feats, lookback, allow_missing_y=live_rows)
     tr, va, te = split_masks(idx, split or D_SPLIT)
     tr &= ~np.isnan(y); va &= ~np.isnan(y)

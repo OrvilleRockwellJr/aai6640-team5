@@ -1,6 +1,8 @@
 """Reproducible experiment suite used by the midterm notebook. Each function returns tables/figures."""
 import os, warnings, json
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3"); warnings.filterwarnings("ignore")
+from datetime import datetime, timezone
+from pathlib import Path
 import numpy as np, pandas as pd, matplotlib
 import matplotlib.pyplot as plt
 from scipy import stats
@@ -9,6 +11,42 @@ from . import data as D, models as M, evaluate as E, pipeline as P
 SEEDS = range(3)
 VA = ("2026-07-01", "2026-08-19"); TE = ("2026-08-20", "2026-10-19")   # fixed end: last settled Kalshi contract, so new AAA days do not change the test set
 WVA = ("2023-01-01", "2024-12-31"); WTE = ("2025-01-01", "2027-12-31")
+
+# Daily evaluation windows, in order of how untouched they are:
+#   VA  Jul 1 - Aug 19 2026: validation, used for early stopping and model choice.
+#   TE  Aug 20 - Oct 19 2026: was the test set, but it has now been scored many times (Parts 2-4, revisions, the
+#       scorecard) and choices were made after looking at it. Treat TE as DEVELOPMENT data from now on: fine for
+#       comparing models, but its scores are no longer an unbiased estimate of out-of-sample skill.
+#   HO  Oct 20 - Nov 20 2026, minus Nov 4-7: the ONLY final test. Nov 4-7 are removed because they were already
+#       scored in tools/backtest_nov2026 (RESULTS.md, 2026-11-08). HO may be read only through holdout_index().
+HO = ("2026-10-20", "2026-11-20")
+HO_EXCLUDE = ("2026-11-04", "2026-11-07")                              # inclusive
+RESULTS = Path(__file__).resolve().parent.parent / "results"
+FROZEN = RESULTS / "FROZEN.json"                                       # written by hand once the final model is fixed
+HOLDOUT_LOG = RESULTS / "holdout_access.log"
+
+
+def holdout_index(idx=None, purpose=""):
+    """The settlement dates of the final holdout HO (minus HO_EXCLUDE), restricted to `idx` if given.
+
+    This is the lock on the holdout: ALL holdout scoring must get its dates from here, never from HO directly.
+    Every call appends a UTC timestamp (and whether access was granted) to results/holdout_access.log, and the
+    call raises unless results/FROZEN.json exists, so the holdout cannot be scored before the model is frozen.
+
+    Score the holdout only with the PIPELINE models (P.run_daily with the default D_SPLIT: trained through
+    2026-06-30, early stopping on VA), never with model/ or service.forecast(): model/ is retrained on all data
+    available (meta.json: trained through 2026-11-03), so it has seen part of HO.
+    """
+    RESULTS.mkdir(exist_ok=True)
+    ok = FROZEN.exists()
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(HOLDOUT_LOG, "a", encoding="utf-8") as fh:
+        fh.write(f"{stamp}\t{'granted' if ok else 'REFUSED (no FROZEN.json)'}\t{purpose}\n")
+    if not ok:
+        raise PermissionError(f"Holdout is locked: {FROZEN} does not exist. Freeze the final model first.")
+    days = pd.date_range(*HO, freq="D")
+    days = days[(days < HO_EXCLUDE[0]) | (days > HO_EXCLUDE[1])]
+    return days if idx is None else pd.DatetimeIndex(idx)[pd.DatetimeIndex(idx).isin(days)]
 
 
 def _rows(res, df_y, rngs, contracts=None):
@@ -95,6 +133,109 @@ def daily_stage(weekly_mu, lookbacks=(7, 14), heads=("gauss", "t")):
           for lab, (a, b) in {"val": VA, "test": TE}.items()]
     tab = pd.concat([tab, pd.DataFrame(mk)], ignore_index=True)
     return dict(df=df, garch=gpar, ecm_beta=beta, contracts=c, runs=runs, res=res, table=tab)
+
+
+ABLATION_ARMS = {   # arm -> (run_daily head, features or None for the head's default)
+    "A2 Gaussian LSTM":                          ("gauss", None),
+    "A3 Student-t LSTM, no GARCH":               ("t_nog", None),
+    "A4 Student-t LSTM + GARCH feature, no anchor": ("t_feat", None),
+    "A5 GARCH-LSTM-t (main)":                    ("t", None),
+    "A6 GARCH-LSTM-t, no w_drift":               ("t", [c for c in D.DAILY_FEATS if c != "w_drift"]),
+}
+
+
+def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
+    """Model-complexity ablation on the daily KXAAAGASD model (reports/ablation_plan_draft.md).
+    A0 baselines and A1 GARCH(1,1)-t alone come from daily_stage's set-up; A2-A6 are LSTM arms trained with the
+    same split, lookback and seeds; A7 (single seed vs x3) is read off the A5 seed rows. Scored on VA and TE only:
+    the holdout HO is never touched (split_masks caps everything at TEST_END).
+    Returns ensemble table, per-seed table and a per-arm seed summary (mean and sd over seeds)."""
+    arms = arms or ABLATION_ARMS; rngs = rngs or {"val": VA, "test": TE}
+    df, gpar = P.daily_dataset(weekly_mu_pct=weekly_mu)
+    c = P.daily_contracts_with_prev(); c = c[c.y.notna()]
+    base, _ = P.daily_baselines(df)
+    res = {f"A0 {k}": v for k, v in base.items()}
+    nu = float(gpar["nu"]); ok = df.dropna(subset=["y", "garch_sd"]).index
+    res["A1 GARCH(1,1)-t alone"] = pd.DataFrame({"mu": 0.0, "scale": df.loc[ok, "garch_sd"] * np.sqrt((nu - 2) / nu), "df": nu}, index=ok)
+    runs, seed_rows = {}, []
+    for arm, (head, feats) in arms.items():
+        runs[arm] = []
+        for s in SEEDS:
+            print(f"  {arm}  seed {s}", flush=True)
+            r = P.run_daily(df, head=head, seed=s, lookback=lookback, feats=feats); runs[arm].append(r)
+            t = _rows({arm: r["dist"]}, df["y"], rngs, c); t["seed"] = s; t["epochs"] = len(r["hist"]["loss"])
+            seed_rows.append(t)
+        res[f"{arm} (x3)"] = P.ensemble(runs[arm])
+    seeds = pd.concat(seed_rows, ignore_index=True)
+    table = _rows(res, df["y"], rngs, c)
+    mk = [{"model": "Kalshi market (9 a.m., 1 h after open)", "split": lab, **E.market_metrics(c[c.date.isin(df.loc[a:b].index)])[0]}
+          for lab, (a, b) in rngs.items()]
+    table = pd.concat([table, pd.DataFrame(mk)], ignore_index=True)
+    cols = ["NLL", "CRPS", "MAE", "cov80", "brier", "logloss", "accuracy"]
+    summary = seeds.groupby(["model", "split"], sort=False)[cols].agg(["mean", "std"])
+    summary.columns = [f"{a}_{b}" for a, b in summary.columns]; summary = summary.reset_index()
+    dists = {**res, **{f"{arm} seed {i}": r["dist"] for arm in runs for i, r in enumerate(runs[arm])}}
+    lo, hi = min(a for a, _ in rngs.values()), max(b for _, b in rngs.values())
+    dists = pd.concat([d.loc[lo:hi].assign(model=k) for k, d in dists.items()]).rename_axis("date").reset_index()
+    dists["y_pct"] = df["y"].reindex(dists.date).values * 100
+    if out:
+        out = Path(out); out.mkdir(exist_ok=True)
+        table.to_csv(out / "ablation_daily.csv", index=False)
+        seeds.to_csv(out / "ablation_daily_seeds.csv", index=False)
+        summary.to_csv(out / "ablation_daily_summary.csv", index=False)
+        dists.to_csv(out / "ablation_daily_dists.csv", index=False)
+    return dict(df=df, garch=gpar, contracts=c, runs=runs, res=res, table=table, seeds=seeds, summary=summary, dists=dists)
+
+
+ABLATION_PAIRS = [   # (question, A, B): the difference reported is A - B, so negative = A is better
+    ("Student-t head (A3 vs A2)", "A3 Student-t LSTM, no GARCH (x3)", "A2 Gaussian LSTM (x3)"),
+    ("GARCH as a feature (A4 vs A3)", "A4 Student-t LSTM + GARCH feature, no anchor (x3)", "A3 Student-t LSTM, no GARCH (x3)"),
+    ("GARCH scale anchor (A5 vs A4)", "A5 GARCH-LSTM-t (main) (x3)", "A4 Student-t LSTM + GARCH feature, no anchor (x3)"),
+    ("All GARCH parts (A5 vs A3)", "A5 GARCH-LSTM-t (main) (x3)", "A3 Student-t LSTM, no GARCH (x3)"),
+    ("LSTM over GARCH alone (A5 vs A1)", "A5 GARCH-LSTM-t (main) (x3)", "A1 GARCH(1,1)-t alone"),
+    ("Weekly drift input (A5 vs A6)", "A5 GARCH-LSTM-t (main) (x3)", "A6 GARCH-LSTM-t, no w_drift (x3)"),
+    ("Main model over Daily ECM (A5 vs A0)", "A5 GARCH-LSTM-t (main) (x3)", "A0 Daily ECM"),
+    ("x3 ensemble over seed 0 (A7)", "A5 GARCH-LSTM-t (main) (x3)", "A5 GARCH-LSTM-t (main) seed 0"),
+]
+
+
+def _per_day(d, contracts):
+    """Per settlement day: NLL of the realised change, and the summed Brier / log loss over that day's strikes."""
+    nll = -E.logpdf(d.y_pct.values, d.mu.values, d.scale.values, d.df.values)
+    out = pd.DataFrame({"nll": nll}, index=d.index)
+    c = E.price_ladder(contracts[contracts.date.isin(d.index)], d[["mu", "scale", "df"]])
+    c["br"] = (c.p - c.y) ** 2; c["ll"] = -(c.y * np.log(c.p) + (1 - c.y) * np.log(1 - c.p))
+    g = c.groupby("date").agg(br=("br", "sum"), ll=("ll", "sum"), k=("br", "size"))
+    return out.join(g, how="left").fillna({"br": 0.0, "ll": 0.0, "k": 0})
+
+
+def ablation_bootstrap(dists, contracts, pairs=None, rngs=None, n=5000, seed=0):
+    """Paired day-block bootstrap of A - B. Whole settlement days are resampled (all strikes of a day move together),
+    the same resampled days for both models. NLL is the mean over days; Brier and log loss are per contract.
+    Negative difference = A is better. p is the two-sided bootstrap p-value for 'no difference'. Seed-to-seed
+    training noise is NOT included (see ablation_daily_summary.csv for that)."""
+    pairs = pairs or ABLATION_PAIRS; rngs = rngs or {"val": VA, "test": TE}
+    dd = {k: g.set_index("date").sort_index() for k, g in dists.groupby("model")}
+    rows = []
+    for lab, (lo, hi) in rngs.items():
+        for q, a, b in pairs:
+            A = _per_day(dd[a].loc[lo:hi].dropna(subset=["mu", "y_pct"]), contracts)
+            B = _per_day(dd[b].loc[lo:hi].dropna(subset=["mu", "y_pct"]), contracts)
+            days = A.index.intersection(B.index); A, B = A.loc[days], B.loc[days]
+            assert (A.k == B.k).all(), f"{a} and {b} priced different contracts"
+            diff = pd.DataFrame({"nll": A.nll - B.nll, "br": A.br - B.br, "ll": A.ll - B.ll, "k": A.k})
+            rng = np.random.default_rng(seed); idx = rng.integers(0, len(days), (n, len(days)))
+            D_ = diff.values; K = D_[:, 3][idx].sum(1)
+            boot = {"NLL": D_[:, 0][idx].mean(1), "Brier": D_[:, 1][idx].sum(1) / K, "logloss": D_[:, 2][idx].sum(1) / K}
+            point = {"NLL": diff.nll.mean(), "Brier": diff.br.sum() / diff.k.sum(), "logloss": diff.ll.sum() / diff.k.sum()}
+            for m, bs in boot.items():
+                p = 2 * min((bs <= 0).mean(), (bs >= 0).mean())
+                rows.append({"split": lab, "question": q, "metric": m, "A_minus_B": point[m],
+                             "ci95_low": np.percentile(bs, 2.5), "ci95_high": np.percentile(bs, 97.5),
+                             "p_boot": min(p, 1.0), "days": len(days), "contracts": int(diff.k.sum())})
+    t = pd.DataFrame(rows)
+    t["verdict"] = np.where(t.ci95_high < 0, "A better", np.where(t.ci95_low > 0, "B better", "no clear difference"))
+    return t
 
 
 def final_daily(ds, name="GARCH-LSTM-t lb7 (x3)"):

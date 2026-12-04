@@ -1,0 +1,27 @@
+{
+ "run_utc": "2026-11-29 16:07",
+ "git_commit": "2ff2486",
+ "uncommitted_changes": true,
+ "data_fingerprint": "19756a31056d",
+ "weekly_cfg": {
+  "lr": 0.003,
+  "dropout": 0.4
+ },
+ "lookback": 7,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "windows": {
+  "val": [
+   "2026-07-01",
+   "2026-08-19"
+  ],
+  "test": [
+   "2026-08-20",
+   "2026-10-19"
+  ]
+ },
+ "minutes": 15.4
+}
