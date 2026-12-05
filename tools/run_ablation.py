@@ -6,7 +6,7 @@
 Retrains the tuned weekly GARCH-LSTM-t in memory (to get the w_drift input, same as handoff.part3, but nothing in
 results/part*.pkl is overwritten), then runs experiments.ablation_daily and writes
 results/ablation_daily.csv, ablation_daily_seeds.csv, ablation_daily_summary.csv, ablation_daily_dists.csv,
-ablation_daily_meta.json and the paired day-block bootstrap in ablation_daily_bootstrap.csv
+ablation_daily_meta.json, ablation_daily_cost.csv (parameters, training time) and the paired day-block bootstrap in ablation_daily_bootstrap.csv
 (with ablation_daily_bootstrap_meta.json: git commit, data fingerprint, sha256 of the dists file it read).
 """
 import argparse, hashlib, json, os, subprocess, sys, time
@@ -71,6 +71,13 @@ meta = dict(run_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"), git_c
             minutes=round((time.time() - t0) / 60, 1),
             previous_run={k: prev.get(k) for k in ("run_utc", "git_commit", "uncommitted_changes", "data_fingerprint")})
 json.dump(meta, open(META, "w"), indent=1)
+
+# cost of each LSTM arm: parameter count (same for every seed) and run_daily wall time per seed (machine-dependent)
+cost = (ab["seeds"].query("split == 'val'").groupby("model", sort=False)
+        .agg(params=("params", "first"), train_seconds_mean=("train_seconds", "mean"), train_seconds_sd=("train_seconds", "std"),
+             epochs_mean=("epochs", "mean"), seeds=("seed", "size")).round(2).reset_index())
+cost.to_csv("results/ablation_daily_cost.csv", index=False)
+print("\n=== cost per arm ===\n" + cost.to_string(index=False))
 
 cols = ["model", "split", "NLL", "CRPS", "MAE", "cov80", "cov95", "brier", "logloss", "accuracy", "n", "contracts"]
 for split in ("val", "test"):

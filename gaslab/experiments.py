@@ -1,5 +1,5 @@
 """Reproducible experiment suite used by the midterm notebook. Each function returns tables/figures."""
-import os, warnings, json
+import os, warnings, json, time
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3"); warnings.filterwarnings("ignore")
 from datetime import datetime, timezone
 from pathlib import Path
@@ -162,8 +162,11 @@ def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
         runs[arm] = []
         for s in SEEDS:
             print(f"  {arm}  seed {s}", flush=True)
+            t0 = time.perf_counter()
             r = P.run_daily(df, head=head, seed=s, lookback=lookback, feats=feats); runs[arm].append(r)
+            secs = time.perf_counter() - t0   # wall time of run_daily: training plus prediction on all rows
             t = _rows({arm: r["dist"]}, df["y"], rngs, c); t["seed"] = s; t["epochs"] = len(r["hist"]["loss"])
+            t["params"] = int(r["model"].count_params()); t["train_seconds"] = round(secs, 2)
             seed_rows.append(t)
         res[f"{arm} (x3)"] = P.ensemble(runs[arm])
     seeds = pd.concat(seed_rows, ignore_index=True)
