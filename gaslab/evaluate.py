@@ -28,6 +28,7 @@ def dist_metrics(y_pct, d):
             "MAE": float(np.abs(y_pct - mu).mean()),
             "dir_acc": float((np.sign(mu[nz]) == np.sign(y_pct[nz])).mean()) if np.any(mu != 0) else np.nan,
             "cov80": float(np.mean(np.abs(cdf(y_pct, mu, sc, nu) - 0.5) <= 0.4)),
+            "cov95": float(np.mean(np.abs(cdf(y_pct, mu, sc, nu) - 0.5) <= 0.475)),
             "n": int(len(y_pct))}
 
 

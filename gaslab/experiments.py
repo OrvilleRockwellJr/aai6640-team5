@@ -171,7 +171,7 @@ def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
     mk = [{"model": "Kalshi market (9 a.m., 1 h after open)", "split": lab, **E.market_metrics(c[c.date.isin(df.loc[a:b].index)])[0]}
           for lab, (a, b) in rngs.items()]
     table = pd.concat([table, pd.DataFrame(mk)], ignore_index=True)
-    cols = ["NLL", "CRPS", "MAE", "cov80", "brier", "logloss", "accuracy"]
+    cols = ["NLL", "CRPS", "MAE", "cov80", "cov95", "brier", "logloss", "accuracy"]
     summary = seeds.groupby(["model", "split"], sort=False)[cols].agg(["mean", "std"])
     summary.columns = [f"{a}_{b}" for a, b in summary.columns]; summary = summary.reset_index()
     dists = {**res, **{f"{arm} seed {i}": r["dist"] for arm in runs for i, r in enumerate(runs[arm])}}
@@ -200,20 +200,38 @@ ABLATION_PAIRS = [   # (question, A, B): the difference reported is A - B, so ne
 
 
 def _per_day(d, contracts):
-    """Per settlement day: NLL of the realised change, and the summed Brier / log loss over that day's strikes."""
-    nll = -E.logpdf(d.y_pct.values, d.mu.values, d.scale.values, d.df.values)
-    out = pd.DataFrame({"nll": nll}, index=d.index)
+    """Per settlement day: NLL and CRPS of the realised change, 80% / 95% central-interval hits (1 = inside),
+    and the summed Brier / log loss over that day's strikes. CRPS uses E.crps_mc on the whole window at once,
+    exactly as dist_metrics does, so its window mean equals the CRPS in ablation_daily.csv."""
+    y, mu, sc, nu = d.y_pct.values, d.mu.values, d.scale.values, d.df.values
+    u = E.cdf(y, mu, sc, nu)
+    out = pd.DataFrame({"nll": -E.logpdf(y, mu, sc, nu), "crps": E.crps_mc(y, mu, sc, nu),
+                        "cov80": (np.abs(u - 0.5) <= 0.4).astype(float),
+                        "cov95": (np.abs(u - 0.5) <= 0.475).astype(float)}, index=d.index)
     c = E.price_ladder(contracts[contracts.date.isin(d.index)], d[["mu", "scale", "df"]])
     c["br"] = (c.p - c.y) ** 2; c["ll"] = -(c.y * np.log(c.p) + (1 - c.y) * np.log(1 - c.p))
     g = c.groupby("date").agg(br=("br", "sum"), ll=("ll", "sum"), k=("br", "size"))
     return out.join(g, how="left").fillna({"br": 0.0, "ll": 0.0, "k": 0})
 
 
+_DAY_MEAN = {"NLL": "nll", "CRPS": "crps"}                                       # mean over days
+_PER_CONTRACT = {"Brier": "br", "logloss": "ll"}                                    # sum over strikes / contracts
+_COVERAGE_GAP = {"cov80_gap": ("cov80", 0.80), "cov95_gap": ("cov95", 0.95)}       # |coverage over days - target|
+
+
 def ablation_bootstrap(dists, contracts, pairs=None, rngs=None, n=5000, seed=0):
     """Paired day-block bootstrap of A - B. Whole settlement days are resampled (all strikes of a day move together),
-    the same resampled days for both models. NLL is the mean over days; Brier and log loss are per contract.
-    Negative difference = A is better. p is the two-sided bootstrap p-value for 'no difference'. Seed-to-seed
-    training noise is NOT included (see ablation_daily_summary.csv for that)."""
+    the same resampled days for both models and for every metric. NLL and CRPS are means over days; Brier and log
+    loss are per contract; cov80_gap / cov95_gap are |coverage - target| (target 0.80 / 0.95), coverage being the
+    share of days inside the central interval. A_value / B_value are each model's own value of that metric on the
+    paired days (for the gaps: the gap, not the raw coverage; raw coverage is in ablation_daily.csv).
+    Every metric is lower-is-better, so a negative difference = A is better (for the gaps: A is closer to target).
+    p is the two-sided bootstrap p-value for 'no difference'. Seed-to-seed training noise is NOT included (see
+    ablation_daily_summary.csv for that). Raises if dists has any date after P.TEST_END (the holdout starts then)."""
+    last = pd.to_datetime(dists["date"]).max()
+    if last > pd.Timestamp(P.TEST_END):
+        raise ValueError(f"dists has dates up to {last.date()}, after TEST_END {P.TEST_END}: holdout days must not be "
+                         "bootstrapped here (use experiments.holdout_index() once the model is frozen)")
     pairs = pairs or ABLATION_PAIRS; rngs = rngs or {"val": VA, "test": TE}
     dd = {k: g.set_index("date").sort_index() for k, g in dists.groupby("model")}
     rows = []
@@ -223,18 +241,27 @@ def ablation_bootstrap(dists, contracts, pairs=None, rngs=None, n=5000, seed=0):
             B = _per_day(dd[b].loc[lo:hi].dropna(subset=["mu", "y_pct"]), contracts)
             days = A.index.intersection(B.index); A, B = A.loc[days], B.loc[days]
             assert (A.k == B.k).all(), f"{a} and {b} priced different contracts"
-            diff = pd.DataFrame({"nll": A.nll - B.nll, "br": A.br - B.br, "ll": A.ll - B.ll, "k": A.k})
             rng = np.random.default_rng(seed); idx = rng.integers(0, len(days), (n, len(days)))
-            D_ = diff.values; K = D_[:, 3][idx].sum(1)
-            boot = {"NLL": D_[:, 0][idx].mean(1), "Brier": D_[:, 1][idx].sum(1) / K, "logloss": D_[:, 2][idx].sum(1) / K}
-            point = {"NLL": diff.nll.mean(), "Brier": diff.br.sum() / diff.k.sum(), "logloss": diff.ll.sum() / diff.k.sum()}
-            for m, bs in boot.items():
+            k = A.k.values; K = k[idx].sum(1)
+            for m in [*_DAY_MEAN, *_COVERAGE_GAP, *_PER_CONTRACT]:
+                if m in _DAY_MEAN:
+                    col = _DAY_MEAN[m]; d_ = (A[col] - B[col]).values
+                    av, bv, point, bs = A[col].mean(), B[col].mean(), d_.mean(), d_[idx].mean(1)
+                elif m in _COVERAGE_GAP:
+                    col, target = _COVERAGE_GAP[m]; a_, b_ = A[col].values, B[col].values
+                    av, bv = abs(a_.mean() - target), abs(b_.mean() - target); point = av - bv
+                    bs = np.abs(a_[idx].mean(1) - target) - np.abs(b_[idx].mean(1) - target)
+                else:
+                    col = _PER_CONTRACT[m]; d_ = (A[col] - B[col]).values
+                    av, bv, point, bs = A[col].sum() / k.sum(), B[col].sum() / k.sum(), d_.sum() / k.sum(), d_[idx].sum(1) / K
                 p = 2 * min((bs <= 0).mean(), (bs >= 0).mean())
-                rows.append({"split": lab, "question": q, "metric": m, "A_minus_B": point[m],
+                rows.append({"split": lab, "question": q, "metric": m, "A_value": av, "B_value": bv, "A_minus_B": point,
                              "ci95_low": np.percentile(bs, 2.5), "ci95_high": np.percentile(bs, 97.5),
-                             "p_boot": min(p, 1.0), "days": len(days), "contracts": int(diff.k.sum())})
+                             "p_boot": min(p, 1.0), "days": len(days), "contracts": int(k.sum())})
     t = pd.DataFrame(rows)
-    t["verdict"] = np.where(t.ci95_high < 0, "A better", np.where(t.ci95_low > 0, "B better", "no clear difference"))
+    gap = t.metric.isin(list(_COVERAGE_GAP))
+    t["verdict"] = np.where(t.ci95_high < 0, np.where(gap, "A closer to target", "A better"),
+                            np.where(t.ci95_low > 0, np.where(gap, "B closer to target", "B better"), "no clear difference"))
     return t
 
 
