@@ -1,8 +1,8 @@
 {
- "run_utc": "2026-11-29 16:07",
- "git_commit": "2ff2486",
- "uncommitted_changes": true,
- "data_fingerprint": "19756a31056d",
+ "run_utc": "2026-12-05 03:39",
+ "git_commit": "fde4a6a",
+ "uncommitted_changes": false,
+ "data_fingerprint": "ee69203ca39f",
  "weekly_cfg": {
   "lr": 0.003,
   "dropout": 0.4
@@ -23,5 +23,11 @@
    "2026-10-19"
   ]
  },
- "minutes": 15.4
+ "minutes": 7.0,
+ "previous_run": {
+  "run_utc": "2026-11-29 16:07",
+  "git_commit": "2ff2486",
+  "uncommitted_changes": true,
+  "data_fingerprint": "19756a31056d"
+ }
 }

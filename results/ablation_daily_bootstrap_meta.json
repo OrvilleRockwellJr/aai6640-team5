@@ -1,0 +1,41 @@
+{
+ "run_utc": "2026-12-05 03:39",
+ "git_commit": "fde4a6a",
+ "uncommitted_changes": false,
+ "data_fingerprint": "ee69203ca39f",
+ "dists_file": "results/ablation_daily_dists.csv",
+ "dists_sha256": "02fc788e32c86c8969d636265af61fc66028a481d3ebfbc7dcd46ad6c2ce0e2c",
+ "dists_rows": 2664,
+ "dists_models": 24,
+ "dists_dates": [
+  "2026-07-01",
+  "2026-10-19"
+ ],
+ "test_end": "2026-10-19",
+ "windows": {
+  "val": [
+   "2026-07-01",
+   "2026-08-19"
+  ],
+  "test": [
+   "2026-08-20",
+   "2026-10-19"
+  ]
+ },
+ "resamples": 5000,
+ "seed": 0,
+ "metrics": [
+  "Brier",
+  "CRPS",
+  "NLL",
+  "cov80_gap",
+  "cov95_gap",
+  "logloss"
+ ],
+ "dists_trained_at": {
+  "run_utc": "2026-12-05 03:39",
+  "git_commit": "fde4a6a",
+  "uncommitted_changes": false,
+  "data_fingerprint": "ee69203ca39f"
+ }
+}
