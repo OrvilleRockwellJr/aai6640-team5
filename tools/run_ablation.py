@@ -55,6 +55,8 @@ if args.bootstrap_only:
     bootstrap(pd.read_csv(DISTS, parse_dates=["date"])); sys.exit()
 
 t0 = time.time()
+META = Path("results/ablation_daily_meta.json")
+prev = json.load(open(META)) if META.exists() else {}   # the run this one replaces
 wcfg = json.load(open("results/weekly_cfg.json")) if Path("results/weekly_cfg.json").exists() else H.DEFAULT_WEEKLY_CFG
 print(f"weekly model (tuned cfg {wcfg}), 3 seeds", flush=True)
 w, _ = P.weekly_dataset()
@@ -66,8 +68,9 @@ ab = X.ablation_daily(weekly_mu, out="results")
 commit, dirty = git_state()
 meta = dict(run_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"), git_commit=commit, uncommitted_changes=dirty,
             data_fingerprint=H.fingerprint(), weekly_cfg=wcfg, lookback=7, seeds=list(X.SEEDS), windows={"val": X.VA, "test": X.TE},
-            minutes=round((time.time() - t0) / 60, 1))
-json.dump(meta, open("results/ablation_daily_meta.json", "w"), indent=1)
+            minutes=round((time.time() - t0) / 60, 1),
+            previous_run={k: prev.get(k) for k in ("run_utc", "git_commit", "uncommitted_changes", "data_fingerprint")})
+json.dump(meta, open(META, "w"), indent=1)
 
 cols = ["model", "split", "NLL", "CRPS", "MAE", "cov80", "cov95", "brier", "logloss", "accuracy", "n", "contracts"]
 for split in ("val", "test"):
