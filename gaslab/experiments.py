@@ -188,6 +188,7 @@ def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
 
 
 ABLATION_PAIRS = [   # (question, A, B): the difference reported is A - B, so negative = A is better
+    ("LSTM over GARCH alone, first step (A2 vs A1)", "A2 Gaussian LSTM (x3)", "A1 GARCH(1,1)-t alone"),
     ("Student-t head (A3 vs A2)", "A3 Student-t LSTM, no GARCH (x3)", "A2 Gaussian LSTM (x3)"),
     ("GARCH as a feature (A4 vs A3)", "A4 Student-t LSTM + GARCH feature, no anchor (x3)", "A3 Student-t LSTM, no GARCH (x3)"),
     ("GARCH scale anchor (A5 vs A4)", "A5 GARCH-LSTM-t (main) (x3)", "A4 Student-t LSTM + GARCH feature, no anchor (x3)"),
