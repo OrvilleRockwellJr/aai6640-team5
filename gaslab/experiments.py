@@ -269,6 +269,31 @@ def ablation_bootstrap(dists, contracts, pairs=None, rngs=None, n=5000, seed=0):
     return t
 
 
+ABLATION_MARKET_MODELS = ["A3 Student-t LSTM, no GARCH (x3)", "A5 GARCH-LSTM-t (main) (x3)", "A0 Daily ECM"]
+
+
+def ablation_market(dists, contracts, models=None, rngs=None, n=5000, seed=0):
+    """Model vs Kalshi market (mid of the 9 a.m. bid/ask, as in market_metrics) on the SAME contracts: only contracts
+    with a market quote are kept, and the model prices them from its dists row. Paired day-block bootstrap via
+    E.event_bootstrap; the difference is model - market (Brier: negative = model better; accuracy: positive = model
+    better). Same holdout guard as ablation_bootstrap."""
+    last = pd.to_datetime(dists["date"]).max()
+    if last > pd.Timestamp(P.TEST_END):
+        raise ValueError(f"dists has dates up to {last.date()}, after TEST_END {P.TEST_END}")
+    models = models or ABLATION_MARKET_MODELS; rngs = rngs or {"val": VA, "test": TE}
+    dd = {k: g.set_index("date").sort_index() for k, g in dists.groupby("model")}
+    rows = []
+    for lab, (lo, hi) in rngs.items():
+        for m in models:
+            d = dd[m].loc[lo:hi].dropna(subset=["mu", "y_pct"])
+            _, mk = E.market_metrics(contracts[contracts.date.isin(d.index)])
+            a = E.price_ladder(mk.drop(columns="p"), d[["mu", "scale", "df"]])
+            t, info = E.event_bootstrap(a, mk, n=n, seed=seed)
+            t.insert(0, "model", m); t.insert(0, "split", lab)
+            rows.append(t.assign(days=info["events"], contracts=info["contracts"], atm_contracts=info["atm_contracts"]))
+    return pd.concat(rows, ignore_index=True)
+
+
 def final_daily(ds, name="GARCH-LSTM-t lb7 (x3)"):
     """Final signal = model, plus a market-blended version. The blend is fitted on a calibration window
     (Aug 20 - Sep 19) and scored only on the later, untouched window (Sep 20 - Oct 19)."""

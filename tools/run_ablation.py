@@ -7,7 +7,8 @@ Retrains the tuned weekly GARCH-LSTM-t in memory (to get the w_drift input, same
 results/part*.pkl is overwritten), then runs experiments.ablation_daily and writes
 results/ablation_daily.csv, ablation_daily_seeds.csv, ablation_daily_summary.csv, ablation_daily_dists.csv,
 ablation_daily_meta.json, ablation_daily_cost.csv (parameters, training time) and the paired day-block bootstrap in ablation_daily_bootstrap.csv
-(with ablation_daily_bootstrap_meta.json: git commit, data fingerprint, sha256 of the dists file it read).
+(with ablation_daily_bootstrap_meta.json: git commit, data fingerprint, sha256 of the dists file it read),
+and the model-vs-Kalshi-market bootstrap on the same contracts in ablation_daily_market.csv (same meta).
 """
 import argparse, hashlib, json, os, subprocess, sys, time
 from datetime import datetime, timezone
@@ -49,6 +50,10 @@ def bootstrap(dists):
     for split in ("val", "test"):
         print(f"\n--- {split} ---")
         print(bt.query("split == @split").drop(columns="split").round(4).to_string(index=False))
+    mk = X.ablation_market(dists, P.daily_contracts_with_prev().query("y == y"), n=n, seed=seed)
+    mk.to_csv("results/ablation_daily_market.csv", index=False)
+    print("\n=== model vs Kalshi market on the same contracts (A = model, B = market), 5000 resamples ===")
+    print(mk.round(4).to_string(index=False))
 
 
 if args.bootstrap_only:
