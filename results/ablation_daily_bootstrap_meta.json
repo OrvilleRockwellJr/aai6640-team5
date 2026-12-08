@@ -1,6 +1,6 @@
 {
- "run_utc": "2026-12-05 04:34",
- "git_commit": "75b7be6",
+ "run_utc": "2026-12-08 20:16",
+ "git_commit": "389399d",
  "uncommitted_changes": false,
  "data_fingerprint": "ee69203ca39f",
  "dists_file": "results/ablation_daily_dists.csv",
