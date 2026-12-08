@@ -365,6 +365,34 @@ def plot_stage2(curves):
     fig.tight_layout(); return fig
 
 
+def plot_ablation_forest(bt, metrics=("Brier", "NLL", "CRPS"), pairs=None):
+    """Forest plot of ablation_bootstrap: one panel per metric (each with its own x-axis), one row per comparison,
+    VA and TE dodged. Dot = A - B, line = 95% interval; filled = significant (interval excludes 0), hollow = not.
+    Left of the zero line = A better."""
+    pairs = pairs or ABLATION_PAIRS; qs = [q for q, _, _ in pairs]
+    win = {"val": ("VA", "#257de0", -0.17), "test": ("TE", "#f47230", 0.17)}
+    fig, axes = plt.subplots(1, len(metrics), figsize=(4.2 * len(metrics) + 2.6, 0.48 * len(qs) + 1.4), sharey=True)
+    for ax, m in zip(np.atleast_1d(axes), metrics):
+        ax.axvline(0, color="#666666", lw=1, zorder=1)
+        for sp, (lab, col, dy) in win.items():
+            t = bt[(bt.metric == m) & (bt.split == sp)].set_index("question").reindex(qs)
+            y = np.arange(len(qs)) + dy; sig = (t.ci95_low > 0) | (t.ci95_high < 0)
+            ax.hlines(y, t.ci95_low, t.ci95_high, color=col, lw=2, zorder=2)
+            ax.scatter(t.A_minus_B[sig], y[sig.values], s=46, color=col, edgecolor=col, lw=1.8, zorder=3, label=f"{lab}, significant")
+            ax.scatter(t.A_minus_B[~sig], y[~sig.values], s=46, facecolor="white", edgecolor=col, lw=1.8, zorder=3, label=f"{lab}, not significant")
+        ax.set_title(f"{m}: A − B", loc="left", fontsize=11, color="#191919")
+        ax.set_xlabel("← A better    B better →", fontsize=9, color="#666666")
+        ax.grid(axis="x", color="#e6e6e6", lw=0.8); ax.set_axisbelow(True)
+        for s in ("top", "right", "left"): ax.spines[s].set_visible(False)
+        ax.spines["bottom"].set_color("#999999"); ax.tick_params(colors="#666666", labelsize=9, length=0)
+    ax0 = np.atleast_1d(axes)[0]
+    ax0.set_yticks(range(len(qs))); ax0.set_yticklabels(qs, fontsize=9, color="#191919"); ax0.set_ylim(len(qs) - 0.5, -0.5)
+    h, l = ax0.get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0))
+    fig.suptitle("Paired day-block bootstrap, 5,000 resamples: difference and 95% interval", x=0.01, ha="left", fontsize=12, color="#191919")
+    fig.tight_layout(rect=(0, 0.06, 1, 0.97)); return fig
+
+
 def plot_reliability(fin, bins=10):
     fig, ax = plt.subplots(figsize=(5, 4.5)); edges = np.linspace(0, 1, bins + 1)
     for nm, c in [("model", fin["model_test"]), ("model+market stack", fin["stacked_test"]), ("market mid", fin["market_test"])]:
