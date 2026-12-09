@@ -1,5 +1,5 @@
 """Reproducible experiment suite used by the midterm notebook. Each function returns tables/figures."""
-import os, warnings, json
+import os, warnings, json, time
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3"); warnings.filterwarnings("ignore")
 from datetime import datetime, timezone
 from pathlib import Path
@@ -162,8 +162,11 @@ def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
         runs[arm] = []
         for s in SEEDS:
             print(f"  {arm}  seed {s}", flush=True)
+            t0 = time.perf_counter()
             r = P.run_daily(df, head=head, seed=s, lookback=lookback, feats=feats); runs[arm].append(r)
+            secs = time.perf_counter() - t0   # wall time of run_daily: training plus prediction on all rows
             t = _rows({arm: r["dist"]}, df["y"], rngs, c); t["seed"] = s; t["epochs"] = len(r["hist"]["loss"])
+            t["params"] = int(r["model"].count_params()); t["train_seconds"] = round(secs, 2)
             seed_rows.append(t)
         res[f"{arm} (x3)"] = P.ensemble(runs[arm])
     seeds = pd.concat(seed_rows, ignore_index=True)
@@ -171,7 +174,7 @@ def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
     mk = [{"model": "Kalshi market (9 a.m., 1 h after open)", "split": lab, **E.market_metrics(c[c.date.isin(df.loc[a:b].index)])[0]}
           for lab, (a, b) in rngs.items()]
     table = pd.concat([table, pd.DataFrame(mk)], ignore_index=True)
-    cols = ["NLL", "CRPS", "MAE", "cov80", "brier", "logloss", "accuracy"]
+    cols = ["NLL", "CRPS", "MAE", "cov80", "cov95", "brier", "logloss", "accuracy"]
     summary = seeds.groupby(["model", "split"], sort=False)[cols].agg(["mean", "std"])
     summary.columns = [f"{a}_{b}" for a, b in summary.columns]; summary = summary.reset_index()
     dists = {**res, **{f"{arm} seed {i}": r["dist"] for arm in runs for i, r in enumerate(runs[arm])}}
@@ -188,6 +191,7 @@ def ablation_daily(weekly_mu, lookback=7, arms=None, rngs=None, out=None):
 
 
 ABLATION_PAIRS = [   # (question, A, B): the difference reported is A - B, so negative = A is better
+    ("LSTM over GARCH alone, first step (A2 vs A1)", "A2 Gaussian LSTM (x3)", "A1 GARCH(1,1)-t alone"),
     ("Student-t head (A3 vs A2)", "A3 Student-t LSTM, no GARCH (x3)", "A2 Gaussian LSTM (x3)"),
     ("GARCH as a feature (A4 vs A3)", "A4 Student-t LSTM + GARCH feature, no anchor (x3)", "A3 Student-t LSTM, no GARCH (x3)"),
     ("GARCH scale anchor (A5 vs A4)", "A5 GARCH-LSTM-t (main) (x3)", "A4 Student-t LSTM + GARCH feature, no anchor (x3)"),
@@ -200,20 +204,38 @@ ABLATION_PAIRS = [   # (question, A, B): the difference reported is A - B, so ne
 
 
 def _per_day(d, contracts):
-    """Per settlement day: NLL of the realised change, and the summed Brier / log loss over that day's strikes."""
-    nll = -E.logpdf(d.y_pct.values, d.mu.values, d.scale.values, d.df.values)
-    out = pd.DataFrame({"nll": nll}, index=d.index)
+    """Per settlement day: NLL and CRPS of the realised change, 80% / 95% central-interval hits (1 = inside),
+    and the summed Brier / log loss over that day's strikes. CRPS uses E.crps_mc on the whole window at once,
+    exactly as dist_metrics does, so its window mean equals the CRPS in ablation_daily.csv."""
+    y, mu, sc, nu = d.y_pct.values, d.mu.values, d.scale.values, d.df.values
+    u = E.cdf(y, mu, sc, nu)
+    out = pd.DataFrame({"nll": -E.logpdf(y, mu, sc, nu), "crps": E.crps_mc(y, mu, sc, nu),
+                        "cov80": (np.abs(u - 0.5) <= 0.4).astype(float),
+                        "cov95": (np.abs(u - 0.5) <= 0.475).astype(float)}, index=d.index)
     c = E.price_ladder(contracts[contracts.date.isin(d.index)], d[["mu", "scale", "df"]])
     c["br"] = (c.p - c.y) ** 2; c["ll"] = -(c.y * np.log(c.p) + (1 - c.y) * np.log(1 - c.p))
     g = c.groupby("date").agg(br=("br", "sum"), ll=("ll", "sum"), k=("br", "size"))
     return out.join(g, how="left").fillna({"br": 0.0, "ll": 0.0, "k": 0})
 
 
+_DAY_MEAN = {"NLL": "nll", "CRPS": "crps"}                                       # mean over days
+_PER_CONTRACT = {"Brier": "br", "logloss": "ll"}                                    # sum over strikes / contracts
+_COVERAGE_GAP = {"cov80_gap": ("cov80", 0.80), "cov95_gap": ("cov95", 0.95)}       # |coverage over days - target|
+
+
 def ablation_bootstrap(dists, contracts, pairs=None, rngs=None, n=5000, seed=0):
     """Paired day-block bootstrap of A - B. Whole settlement days are resampled (all strikes of a day move together),
-    the same resampled days for both models. NLL is the mean over days; Brier and log loss are per contract.
-    Negative difference = A is better. p is the two-sided bootstrap p-value for 'no difference'. Seed-to-seed
-    training noise is NOT included (see ablation_daily_summary.csv for that)."""
+    the same resampled days for both models and for every metric. NLL and CRPS are means over days; Brier and log
+    loss are per contract; cov80_gap / cov95_gap are |coverage - target| (target 0.80 / 0.95), coverage being the
+    share of days inside the central interval. A_value / B_value are each model's own value of that metric on the
+    paired days (for the gaps: the gap, not the raw coverage; raw coverage is in ablation_daily.csv).
+    Every metric is lower-is-better, so a negative difference = A is better (for the gaps: A is closer to target).
+    p is the two-sided bootstrap p-value for 'no difference'. Seed-to-seed training noise is NOT included (see
+    ablation_daily_summary.csv for that). Raises if dists has any date after P.TEST_END (the holdout starts then)."""
+    last = pd.to_datetime(dists["date"]).max()
+    if last > pd.Timestamp(P.TEST_END):
+        raise ValueError(f"dists has dates up to {last.date()}, after TEST_END {P.TEST_END}: holdout days must not be "
+                         "bootstrapped here (use experiments.holdout_index() once the model is frozen)")
     pairs = pairs or ABLATION_PAIRS; rngs = rngs or {"val": VA, "test": TE}
     dd = {k: g.set_index("date").sort_index() for k, g in dists.groupby("model")}
     rows = []
@@ -223,19 +245,53 @@ def ablation_bootstrap(dists, contracts, pairs=None, rngs=None, n=5000, seed=0):
             B = _per_day(dd[b].loc[lo:hi].dropna(subset=["mu", "y_pct"]), contracts)
             days = A.index.intersection(B.index); A, B = A.loc[days], B.loc[days]
             assert (A.k == B.k).all(), f"{a} and {b} priced different contracts"
-            diff = pd.DataFrame({"nll": A.nll - B.nll, "br": A.br - B.br, "ll": A.ll - B.ll, "k": A.k})
             rng = np.random.default_rng(seed); idx = rng.integers(0, len(days), (n, len(days)))
-            D_ = diff.values; K = D_[:, 3][idx].sum(1)
-            boot = {"NLL": D_[:, 0][idx].mean(1), "Brier": D_[:, 1][idx].sum(1) / K, "logloss": D_[:, 2][idx].sum(1) / K}
-            point = {"NLL": diff.nll.mean(), "Brier": diff.br.sum() / diff.k.sum(), "logloss": diff.ll.sum() / diff.k.sum()}
-            for m, bs in boot.items():
+            k = A.k.values; K = k[idx].sum(1)
+            for m in [*_DAY_MEAN, *_COVERAGE_GAP, *_PER_CONTRACT]:
+                if m in _DAY_MEAN:
+                    col = _DAY_MEAN[m]; d_ = (A[col] - B[col]).values
+                    av, bv, point, bs = A[col].mean(), B[col].mean(), d_.mean(), d_[idx].mean(1)
+                elif m in _COVERAGE_GAP:
+                    col, target = _COVERAGE_GAP[m]; a_, b_ = A[col].values, B[col].values
+                    av, bv = abs(a_.mean() - target), abs(b_.mean() - target); point = av - bv
+                    bs = np.abs(a_[idx].mean(1) - target) - np.abs(b_[idx].mean(1) - target)
+                else:
+                    col = _PER_CONTRACT[m]; d_ = (A[col] - B[col]).values
+                    av, bv, point, bs = A[col].sum() / k.sum(), B[col].sum() / k.sum(), d_.sum() / k.sum(), d_[idx].sum(1) / K
                 p = 2 * min((bs <= 0).mean(), (bs >= 0).mean())
-                rows.append({"split": lab, "question": q, "metric": m, "A_minus_B": point[m],
+                rows.append({"split": lab, "question": q, "metric": m, "A_value": av, "B_value": bv, "A_minus_B": point,
                              "ci95_low": np.percentile(bs, 2.5), "ci95_high": np.percentile(bs, 97.5),
-                             "p_boot": min(p, 1.0), "days": len(days), "contracts": int(diff.k.sum())})
+                             "p_boot": min(p, 1.0), "days": len(days), "contracts": int(k.sum())})
     t = pd.DataFrame(rows)
-    t["verdict"] = np.where(t.ci95_high < 0, "A better", np.where(t.ci95_low > 0, "B better", "no clear difference"))
+    gap = t.metric.isin(list(_COVERAGE_GAP))
+    t["verdict"] = np.where(t.ci95_high < 0, np.where(gap, "A closer to target", "A better"),
+                            np.where(t.ci95_low > 0, np.where(gap, "B closer to target", "B better"), "no clear difference"))
     return t
+
+
+ABLATION_MARKET_MODELS = ["A3 Student-t LSTM, no GARCH (x3)", "A5 GARCH-LSTM-t (main) (x3)", "A0 Daily ECM"]
+
+
+def ablation_market(dists, contracts, models=None, rngs=None, n=5000, seed=0):
+    """Model vs Kalshi market (mid of the 9 a.m. bid/ask, as in market_metrics) on the SAME contracts: only contracts
+    with a market quote are kept, and the model prices them from its dists row. Paired day-block bootstrap via
+    E.event_bootstrap; the difference is model - market (Brier: negative = model better; accuracy: positive = model
+    better). Same holdout guard as ablation_bootstrap."""
+    last = pd.to_datetime(dists["date"]).max()
+    if last > pd.Timestamp(P.TEST_END):
+        raise ValueError(f"dists has dates up to {last.date()}, after TEST_END {P.TEST_END}")
+    models = models or ABLATION_MARKET_MODELS; rngs = rngs or {"val": VA, "test": TE}
+    dd = {k: g.set_index("date").sort_index() for k, g in dists.groupby("model")}
+    rows = []
+    for lab, (lo, hi) in rngs.items():
+        for m in models:
+            d = dd[m].loc[lo:hi].dropna(subset=["mu", "y_pct"])
+            _, mk = E.market_metrics(contracts[contracts.date.isin(d.index)])
+            a = E.price_ladder(mk.drop(columns="p"), d[["mu", "scale", "df"]])
+            t, info = E.event_bootstrap(a, mk, n=n, seed=seed)
+            t.insert(0, "model", m); t.insert(0, "split", lab)
+            rows.append(t.assign(days=info["events"], contracts=info["contracts"], atm_contracts=info["atm_contracts"]))
+    return pd.concat(rows, ignore_index=True)
 
 
 def final_daily(ds, name="GARCH-LSTM-t lb7 (x3)"):
@@ -307,6 +363,34 @@ def plot_stage2(curves):
             if ee == e: a.plot(h["val_loss"], label=f"{v}")
         a.set_title(e); a.set_xlabel("epoch (1-based)"); a.set_ylabel("validation NLL"); a.legend(fontsize=8)
     fig.tight_layout(); return fig
+
+
+def plot_ablation_forest(bt, metrics=("Brier", "NLL", "CRPS"), pairs=None):
+    """Forest plot of ablation_bootstrap: one panel per metric (each with its own x-axis), one row per comparison,
+    VA and TE dodged. Dot = A - B, line = 95% interval; filled = significant (interval excludes 0), hollow = not.
+    Left of the zero line = A better."""
+    pairs = pairs or ABLATION_PAIRS; qs = [q for q, _, _ in pairs]
+    win = {"val": ("VA", "#257de0", -0.17), "test": ("TE", "#f47230", 0.17)}
+    fig, axes = plt.subplots(1, len(metrics), figsize=(4.2 * len(metrics) + 2.6, 0.48 * len(qs) + 1.4), sharey=True)
+    for ax, m in zip(np.atleast_1d(axes), metrics):
+        ax.axvline(0, color="#666666", lw=1, zorder=1)
+        for sp, (lab, col, dy) in win.items():
+            t = bt[(bt.metric == m) & (bt.split == sp)].set_index("question").reindex(qs)
+            y = np.arange(len(qs)) + dy; sig = (t.ci95_low > 0) | (t.ci95_high < 0)
+            ax.hlines(y, t.ci95_low, t.ci95_high, color=col, lw=2, zorder=2)
+            ax.scatter(t.A_minus_B[sig], y[sig.values], s=46, color=col, edgecolor=col, lw=1.8, zorder=3, label=f"{lab}, significant")
+            ax.scatter(t.A_minus_B[~sig], y[~sig.values], s=46, facecolor="white", edgecolor=col, lw=1.8, zorder=3, label=f"{lab}, not significant")
+        ax.set_title(f"{m}: A − B", loc="left", fontsize=11, color="#191919")
+        ax.set_xlabel("← A better    B better →", fontsize=9, color="#666666")
+        ax.grid(axis="x", color="#e6e6e6", lw=0.8); ax.set_axisbelow(True)
+        for s in ("top", "right", "left"): ax.spines[s].set_visible(False)
+        ax.spines["bottom"].set_color("#999999"); ax.tick_params(colors="#666666", labelsize=9, length=0)
+    ax0 = np.atleast_1d(axes)[0]
+    ax0.set_yticks(range(len(qs))); ax0.set_yticklabels(qs, fontsize=9, color="#191919"); ax0.set_ylim(len(qs) - 0.5, -0.5)
+    h, l = ax0.get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0))
+    fig.suptitle("Paired day-block bootstrap, 5,000 resamples: difference and 95% interval", x=0.01, ha="left", fontsize=12, color="#191919")
+    fig.tight_layout(rect=(0, 0.06, 1, 0.97)); return fig
 
 
 def plot_reliability(fin, bins=10):

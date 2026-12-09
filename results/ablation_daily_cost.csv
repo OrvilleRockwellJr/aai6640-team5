@@ -1,0 +1,6 @@
+model,params,train_seconds_mean,train_seconds_sd,epochs_mean,seeds
+A2 Gaussian LSTM,1626,20.29,1.01,67.0,3
+"A3 Student-t LSTM, no GARCH",1635,29.7,8.7,93.0,3
+"A4 Student-t LSTM + GARCH feature, no anchor",1699,29.09,1.78,94.33,3
+A5 GARCH-LSTM-t (main),1699,25.63,4.08,84.67,3
+"A6 GARCH-LSTM-t, no w_drift",1635,24.88,4.73,83.0,3
