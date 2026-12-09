@@ -1,0 +1,5 @@
+Diagnostics script:
+Hi, I'm Yixin, and I built the diagnostics. Our midterm feedback asked how the model does on the hardest contracts and on each settlement day, not just on average. So this notebook scores every settled Kalshi contract from July to mid-October. It uses only the validation and development windows. This check in the first cell stops the notebook if any forecast reaches the final test window, so that window stays untouched.
+First, near the money. When the strike is within one cent of the last price, the model is right 80 percent of the time, compared with 96 to 98 percent a few cents away. It still clearly beats the no-change baseline, which gets 69 percent. I used a bootstrap that resamples whole days, because all strikes on one day move together.
+Second, each settlement day. On a typical day the model is about even with the market. The bad days are big price jumps. On September 9th, gas rose more than seven cents, and the model expected less than half a cent.
+So the model is weakest on close calls and sudden jumps. That's where we'd improve it next.
