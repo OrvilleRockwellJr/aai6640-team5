@@ -12,7 +12,7 @@
 <meta name="description" content="A forecasting model for the U.S. average gas price. Ask about a day or a price, or use the calendar to see past forecasts and predictions with confidence.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E6F68'/%3E%3Cpath d='M14 44 26 30l9 8 15-18' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--hov:#F2F0E7;--bub:#EFEDE3;--trk:#ECE9DD;--accb:#BFD9D5;--roseb:#E3B8BF;--ambb:#E6CC93;--fut:#F1F5FB;--nonebg:#F4F2E9;--side:#F4F2EA;--hov2:#EAE7DB;--cur:#E4E1D3;--line2:#D9D5C6;--line3:#CFCBB9;--acch:#245a54;--rose2:#B23A64;--scr:#B9B5A3;--scr2:#C9C5B3;--scr3:#A9A58F;--shadow:var(--shadow);--bg:#FAF9F5;--panel:#fff;--line:#E6E3D8;--ink:#1F1E1D;--mut:#6B6860;--faint:#9A968A;--acc:#2E6F68;--accl:#E4F0EE;--amber:#F3E2BF;--rose:#F3D9DD;--blue:#3A66A8;
+:root{color-scheme:light;--hov:#F2F0E7;--bub:#EFEDE3;--trk:#ECE9DD;--accb:#BFD9D5;--roseb:#E3B8BF;--ambb:#E6CC93;--fut:#F1F5FB;--nonebg:#F4F2E9;--side:#F4F2EA;--hov2:#EAE7DB;--cur:#E4E1D3;--line2:#D9D5C6;--line3:#CFCBB9;--acch:#245a54;--rose2:#B23A64;--scr:#B9B5A3;--scr2:#C9C5B3;--scr3:#A9A58F;--shadow:rgba(40,35,20,.10);--bg:#FAF9F5;--panel:#fff;--line:#E6E3D8;--ink:#1F1E1D;--mut:#6B6860;--faint:#9A968A;--acc:#2E6F68;--accl:#E4F0EE;--amber:#F3E2BF;--rose:#F3D9DD;--blue:#3A66A8;
 --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:ui-serif,Georgia,"Times New Roman",serif}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#151716;--panel:#1E2120;--line:#2F3432;--ink:#ECEBE6;--mut:#A3A79F;--faint:#7E837B;--acc:#3FA699;--accl:#1C3431;--amber:#3A3220;--rose:#3B2429;--blue:#7FA8E6;--hov:#2A2E2C;--bub:#2A2E2C;--trk:#2F3432;--accb:#2E5A55;--roseb:#6B3A45;--ambb:#6B5A2E;--fut:#1B2433;--nonebg:#222625;--side:#101211;--hov2:#222625;--cur:#2A2E2C;--line2:#3A403D;--line3:#4A514E;--acch:#6CC9BC;--rose2:#E5718F;--scr:#4A514E;--scr2:#3F4542;--scr3:#5A625E;--shadow:rgba(0,0,0,.35)}
 *{box-sizing:border-box}
@@ -170,6 +170,32 @@ body:not(.has) .jump{display:none}
 .topbar .ibtn{padding:7px 12px}
 button,.chip,.ibtn{touch-action:manipulation}
 .topbar>div:last-child{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.topbar .theme .tl{display:none}.topbar .theme{padding:7px 9px!important}.topbar .ibtn{padding:7px 10px;white-space:nowrap}
+
+/* ---- UX pass: snapshot card, tidier calendar, icons ---- */
+.snap{width:100%;text-align:left;margin-top:22px;display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:18px 22px;box-shadow:0 1px 2px var(--shadow);transition:border-color .15s,transform .15s}
+.snap:hover{border-color:var(--accb)}
+.snap:active{transform:scale(.995)}
+.snap .lab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.snap .lab em{font-style:normal;color:var(--acc);letter-spacing:.02em;text-transform:none;font-size:13px}
+.snap .big{font-size:2.9rem}
+.snap .chg{font-size:13.5px;color:var(--mut);margin-top:2px}
+.snap .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.snap .st span{display:block;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.snap .st b{font-size:1.1rem;font-variant-numeric:tabular-nums;font-weight:600}
+.snap .rg{grid-column:1/-1;margin-top:6px}
+.snap .rg .bar{position:relative;height:8px;background:var(--trk);border-radius:99px}
+.snap .rg .bar i{position:absolute;top:0;height:100%;background:var(--accb);border-radius:99px}
+.snap .rg .bar u{position:absolute;top:-3px;width:3px;height:14px;background:var(--acc);border-radius:2px}
+.snap .rg small{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px;font-variant-numeric:tabular-nums}
+body:not(.has) .below{max-width:46rem;width:100%}
+.cal .d.f .e{font-size:12px;letter-spacing:-.01em}
+.cal .d{transition:box-shadow .12s}
+.tools button svg{width:16px;height:16px;flex:none;opacity:.7}
+.tools button:hover svg{opacity:1}
+.hero h1{text-wrap:balance}
+.cpanel .legend i.td{border:2px solid var(--ink);background:transparent}
+.cpanel{scrollbar-width:thin}
+@media (max-width:560px){.snap{grid-template-columns:1fr;padding:16px}.snap .big{font-size:2.5rem}.snap .st{margin-top:4px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 @media (max-width:560px){.nm{grid-template-columns:5.6rem 1fr 3rem}.tbl{font-size:12.5px}.tbl td,.tbl th{padding:6px 5px}}
 </style>
@@ -182,11 +208,11 @@ button,.chip,.ibtn{touch-action:manipulation}
     <button class="newchat" id="newchat" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
     <nav class="tools" aria-label="Tools">
       <h5>Tools</h5>
-      <button type="button" data-q="Open calendar">Calendar</button>
-      <button type="button" data-q="Next 7 days">Next 7 days</button>
-      <button type="button" data-q="How accurate are you?">Track record</button>
+      <button type="button" data-q="Open calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+      <button type="button" data-q="Next 7 days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg>Next 7 days</button>
+      <button type="button" data-q="How accurate are you?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg>Track record</button>
       <button type="button" data-q="Final project" class="hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>Final project &amp; video</button>
-      <button type="button" data-q="Add a data point">Add a data point</button>
+      <button type="button" data-q="Add a data point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add a data point</button>
     </nav>
     <div class="recent"><h5>Recent chats</h5><div id="recent"></div></div>
     <div class="grow"></div>
@@ -205,10 +231,10 @@ button,.chip,.ibtn{touch-action:manipulation}
     <button class="jump" id="jump" type="button" aria-label="Jump to latest">&darr;</button>
     <div class="comp" id="comp">
       <form id="form" autocomplete="off">
-        <input type="text" id="q" placeholder="Ask about a day or a price, e.g. &ldquo;Will it be above $4.00 on Friday?&rdquo;" aria-label="Ask the model">
+        <input type="text" id="q" placeholder="Ask about a day or a price…" aria-label="Ask the model">
         <button type="submit" id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </form>
-      <div class="below" id="below"><div class="chips" id="starters"></div></div>
+      <div class="below" id="below"><div class="chips" id="starters"></div><button type="button" class="snap" id="snap" data-q="What's the price tomorrow?" hidden></button></div>
       <p class="fine">A forecasting model, not a chatbot: it understands dates and prices. Not financial advice.</p>
     </div>
   </section>
@@ -400,7 +426,7 @@ function calendar(host){
   var cy=+firstF.slice(0,4),cm=+firstF.slice(5,7)-1;
   function k(y,m){return y*12+m}
   var minK=k(+first.slice(0,4),+first.slice(5,7)-1),maxK=k(+lastF.slice(0,4),+lastF.slice(5,7)-1);
-  host.innerHTML='<div class="cal-h"><button type="button" data-p aria-label="Previous month">&larr;</button><b data-m></b><button type="button" data-n aria-label="Next month">&rarr;</button></div><div class="cal" data-g></div><div class="legend"><span><i style="background:var(--accl)"></i>within 1¢</span><span><i style="background:var(--amber)"></i>1–2¢ off</span><span><i style="background:var(--rose)"></i>over 2¢ off</span><span><i style="border:1.5px dashed var(--blue);background:var(--fut)"></i>prediction</span></div>';
+  host.innerHTML='<div class="cal-h"><button type="button" data-p aria-label="Previous month">&larr;</button><b data-m></b><button type="button" data-n aria-label="Next month">&rarr;</button></div><div class="cal" data-g></div><div class="legend"><span><i style="background:var(--accl)"></i>within 1¢</span><span><i style="background:var(--amber)"></i>1–2¢ off</span><span><i style="background:var(--rose)"></i>over 2¢ off</span><span><i style="border:1.5px dashed var(--blue);background:var(--fut)"></i>predicted price</span><span><i class="td"></i>today</span></div>';
   var g=host.querySelector("[data-g]");
   function draw(){
     host.querySelector("[data-m]").textContent=MON[cm]+" "+cy;
@@ -414,8 +440,9 @@ function calendar(host){
       if(!past&&!fut){el=document.createElement("div");el.className="d none";el.innerHTML='<span class="n">'+i+'</span>';g.appendChild(el);continue}
       el=document.createElement("button");el.type="button";
       if(past){var e=Math.abs(errC(r));el.className="d "+(e<=1?"g":e<=2?"m":"b");el.innerHTML='<span class="n">'+i+'</span><span class="e">'+e.toFixed(1)+'¢</span>'}
-      else{var q=future(h);el.className="d f";el.innerHTML='<span class="n">'+i+'</span><span class="e">'+usd(q.pred,2)+'</span>'}
+      else{var q=future(h);el.className="d f";el.innerHTML='<span class="n">'+i+'</span><span class="e">'+q.pred.toFixed(2)+'</span>'}
       if(dn(ds)===todayN)el.className+=" today";
+      el.title=past?nice(ds)+": off by "+Math.abs(errC(r)).toFixed(1)+"¢":nice(ds)+": predicted "+usd(future(h).pred,2);el.setAttribute("aria-label",el.title);
       el.onclick=(function(d){return function(){ask("Show me "+nice(d))}})(ds);
       g.appendChild(el);
     }
@@ -483,6 +510,12 @@ function start(){
   var q1=future(1);
   var starters=["What\u2019s the price tomorrow?","Next 7 days","Will it be above "+usd(Math.round(future(1).pred*20)/20,2)+" tomorrow?","How accurate are you?","Final project"];
   $("starters").innerHTML=starters.map(function(c){return '<button type="button" class="chip" data-q="'+esc(c)+'">'+esc(c)+'</button>'}).join("");
+  (function(){var q=future(1),el=$("snap"),dd=iso(lastD+1),ch=(q.pred-A)*100,lo=A-0.0,mn=q.lo95,mx=q.hi95,pc=function(v){return Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100))};
+    el.innerHTML='<div class="lab"><span>Tomorrow &middot; '+nice(dd)+'</span><em>Ask for details &rarr;</em></div>'+
+    '<div><div class="big">'+usd(q.pred)+'</div><div class="chg">'+(ch>=0?"+":"")+ch.toFixed(1)+'¢ vs. '+usd(A)+' on '+nice(F.last_aaa_date)+'</div></div>'+
+    '<div class="st"><div><span>Within ±1¢</span><b>'+Math.round(q.within1*100)+'%</b></div><div><span>Chance higher</span><b>'+Math.round(q.pUp*100)+'%</b></div><div><span>80% range</span><b>'+usd(q.lo80,2)+'&ndash;'+usd(q.hi80,2).slice(1)+'</b></div></div>'+
+    '<div class="rg" aria-hidden="true"><div class="bar"><i style="left:'+pc(q.lo80)+'%;width:'+(pc(q.hi80)-pc(q.lo80))+'%"></i><u style="left:calc('+pc(q.pred)+'% - 1px)"></u></div><small><span>'+usd(mn,2)+'</span><span>95% range</span><span>'+usd(mx,2)+'</span></small></div>';
+    el.hidden=false;el.setAttribute("aria-label","Tomorrow's forecast "+usd(q.pred)+". Open for details.");})();
   wire(document.body);
   calendar($("sidecal"));
   loadCh();renderRecent();
