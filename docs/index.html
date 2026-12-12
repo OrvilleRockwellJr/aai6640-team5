@@ -173,6 +173,158 @@ button,.chip,.ibtn{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 @media (max-width:560px){.nm{grid-template-columns:5.6rem 1fr 3rem}.tbl{font-size:12.5px}.tbl td,.tbl th{padding:6px 5px}}
 </style>
+<style id="v27">
+/* ===== v27: 2027 minimal pass. Same palette, same behaviour; surfaces, type and spacing only. ===== */
+:root{--s1:color-mix(in srgb,var(--ink) 4%,transparent);--s2:color-mix(in srgb,var(--ink) 7%,transparent);--hair:color-mix(in srgb,var(--ink) 9%,transparent);--glow:color-mix(in srgb,var(--acc) 16%,transparent);--ease:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme="light"]{--s1:color-mix(in srgb,var(--ink) 3.5%,transparent);--s2:color-mix(in srgb,var(--ink) 6%,transparent);--hair:color-mix(in srgb,var(--ink) 13%,transparent);--glow:color-mix(in srgb,var(--acc) 12%,transparent)}
+body{font-family:"Inter","Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"ss01","cv11","tnum" 0;letter-spacing:-.006em}
+.big,.wk,.tbl,.nm,.cal .e,.row b{font-variant-numeric:tabular-nums}
+
+/* layout: three quiet zones, no hard dividers */
+.app{grid-template-columns:236px minmax(0,1fr) 372px}
+.side{border:0;background:transparent;padding:18px 12px 14px;gap:2px}
+.cpanel{border:0;margin:12px 12px 12px 0;border-radius:24px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--hair);padding:20px 16px;height:calc(100% - 24px)}
+.chat::before{content:"";position:absolute;inset:0 0 auto 0;height:60vh;pointer-events:none;background:radial-gradient(60% 70% at 50% -10%,var(--glow),transparent 70%);z-index:0}
+.chat>*{position:relative;z-index:1}
+
+/* brand + nav */
+.brand{font-size:15px;font-weight:600;letter-spacing:-.02em;padding:4px 8px 16px}
+.logo{width:26px;height:26px;border-radius:9px;background:linear-gradient(145deg,var(--acch),var(--acc) 55%,color-mix(in srgb,var(--acc) 70%,#000));box-shadow:0 4px 14px -4px var(--acc)}
+.newchat{border:0;background:var(--s2);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:500;margin-bottom:14px;transition:background .2s}
+.newchat:hover{background:color-mix(in srgb,var(--ink) 11%,transparent);border:0}
+.newchat svg{color:var(--acc)}
+.side h5,.cpanel h5{font-size:11px;font-weight:500;letter-spacing:.09em;color:var(--faint);margin:0 0 8px 8px}
+.tools{gap:1px}
+.tools button{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--mut);transition:background .15s,color .15s}
+.tools button svg{width:16px;height:16px;flex:none;opacity:.8}
+.tools button:hover{background:var(--s1);color:var(--ink)}
+.tools button.hl{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent)}
+.tools button.hl svg{color:var(--acc);opacity:1}
+.tools button.hl:hover{background:var(--accl)}
+.recent{margin-top:18px}
+.recent .it{border-radius:10px}
+.recent .it button.t{font-size:13.5px;color:var(--mut)}
+.recent .it:hover,.recent .it.cur{background:var(--s1)}
+.recent .it.cur button.t{color:var(--ink)}
+.recent .none{font-size:13px;padding:2px 8px}
+.model{padding:0 4px}
+.model p{font-size:12px;margin:10px 4px 6px}
+.pill{border:0;background:var(--s1);box-shadow:inset 0 0 0 1px var(--hair);font-size:12px;padding:5px 10px;gap:6px;white-space:nowrap}
+.pill i{box-shadow:0 0 0 3px color-mix(in srgb,#3BA776 25%,transparent)}
+.link{font-size:12.5px;color:var(--mut);text-decoration:none;padding:2px 4px}
+.link:hover{color:var(--acc)}
+.theme{border:0;background:transparent;color:var(--mut);box-shadow:none;border-radius:10px;font-size:13px;transition:background .15s,color .15s}
+.theme:hover{background:var(--s1);color:var(--ink)}
+.side .theme{justify-content:flex-start;margin:4px 0 0;padding:7px 8px}
+
+/* hero */
+.hero{padding:0 24px 28px;gap:0}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--hair);padding:7px 14px 7px 12px;font-size:13px;color:var(--mut);margin-bottom:26px;transition:background .2s,box-shadow .2s;cursor:pointer}
+.eyebrow:hover{background:var(--accl);box-shadow:inset 0 0 0 1px var(--accb)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#3BA776;box-shadow:0 0 0 3px color-mix(in srgb,#3BA776 25%,transparent)}
+.eyebrow b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.eyebrow[hidden]{display:none}
+.hero h1{font-family:inherit;font-weight:600;font-size:clamp(2rem,4.4vw,3.2rem);letter-spacing:-.04em;line-height:1.08;margin:0 0 14px;max-width:14em;background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:15.5px;color:var(--mut);max-width:30em}
+
+/* composer */
+.comp{max-width:44rem}
+form{border:0;border-radius:22px;padding:8px 8px 8px 20px;background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--hair),0 10px 30px -12px var(--shadow);transition:box-shadow .25s var(--ease)}
+form:focus-within{border:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 70%,transparent),0 0 0 4px color-mix(in srgb,var(--acc) 9%,transparent),0 10px 30px -12px var(--shadow)}
+input[type=text]{font-size:16px;letter-spacing:-.01em}
+input[type=text]::placeholder{color:var(--faint)}
+form button{width:40px;height:40px;border-radius:14px;background:var(--acc);transition:transform .2s var(--ease),background .2s}
+form button:hover:not(:disabled){background:var(--acch);transform:scale(1.05)}
+.chips{gap:8px}
+.chip{border:0;background:var(--s1);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:8px 15px;font-size:13.5px;color:var(--mut);transition:background .2s,color .2s,box-shadow .2s,transform .2s var(--ease)}
+.chip:hover{background:var(--accl);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accb);transform:translateY(-1px)}
+.below .chips{margin-top:18px}
+.fine{font-size:11.5px;color:var(--faint);margin-top:14px}
+
+/* thread */
+.thread{gap:30px;padding-top:34px}
+.msg{animation:rise .45s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.av{width:26px;height:26px;border-radius:9px;background:linear-gradient(145deg,var(--acch),var(--acc));margin-top:1px}
+.av svg{width:15px;height:15px}
+.txt{font-family:inherit;font-size:16.5px;line-height:1.62;letter-spacing:-.011em}
+.txt b{font-weight:600}
+.msg.user .bubble{background:var(--accl);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 25%,transparent);border-radius:20px 20px 6px 20px;padding:10px 16px;font-size:15.5px}
+
+/* cards */
+.card{border:0;border-radius:22px;padding:24px;margin-top:12px;background:linear-gradient(180deg,var(--s1),transparent 70%),var(--panel);box-shadow:inset 0 0 0 1px var(--hair)}
+.card h4{font-size:11.5px;font-weight:500;letter-spacing:.09em;color:var(--faint)}
+.big{font-size:3.4rem;font-weight:600;letter-spacing:-.045em;line-height:1;margin:10px 0 6px}
+.sub{font-size:14px}
+.tag,.badge{border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:600;letter-spacing:.06em;margin-left:10px;vertical-align:1px}
+.row{gap:0;margin-top:20px;border-top:1px solid var(--hair);padding-top:18px}
+.row>div{padding:0 18px;border-left:1px solid var(--hair)}
+.row>div:first-child{padding-left:0;border-left:0}
+.row div span{font-size:11px;font-weight:500;letter-spacing:.08em;margin-bottom:4px}
+.row div b{font-size:1.3rem;font-weight:600;letter-spacing:-.02em}
+.meter{height:5px;background:var(--s2)}
+.meter i{background:linear-gradient(90deg,var(--acc),var(--acch))}
+.note{font-size:13px;line-height:1.55;margin-top:16px;color:var(--mut)}
+.acts a,.acts button{border:0;background:var(--s2);border-radius:12px;padding:9px 16px;font-size:13.5px;transition:background .2s,transform .2s var(--ease)}
+.acts a:hover,.acts button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent);transform:translateY(-1px)}
+.acts a.pri{background:var(--acc);color:#fff}.acts a.pri:hover{background:var(--acch)}
+.ibtn{border:0;background:var(--s2);border-radius:10px}
+.ibtn:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+svg text{font-size:10.5px}
+
+/* week + tables + bars */
+.wk{gap:12px 12px;margin-top:14px}
+.wk .bar{height:6px;background:var(--s2)}
+.wk .bar i{background:color-mix(in srgb,var(--acc) 38%,transparent)}
+.wk .bar u{width:3px;height:14px;top:-4px;background:var(--acch);box-shadow:0 0 10px var(--acc)}
+.wk .hd,.tbl th{font-size:10.5px;font-weight:500;letter-spacing:.09em}
+.tbl th{border-bottom:1px solid var(--hair)}.tbl td{border-bottom:1px solid var(--hair);padding:9px 8px}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.main td{background:var(--accl)}
+.tbl tr.main td:first-child{border-radius:10px 0 0 10px}.tbl tr.main td:last-child{border-radius:0 10px 10px 0}
+.nm{gap:8px 12px}.nm .tr{height:6px;background:var(--s2)}
+.vid{border:0;border-radius:18px;box-shadow:inset 0 0 0 1px var(--hair),0 18px 40px -20px rgba(0,0,0,.6)}
+.pts{line-height:1.6}
+
+/* calendar */
+.cal-h{margin-bottom:14px}
+.cal-h b{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.cal-h button{border:0;background:var(--s2);border-radius:50%;width:30px;height:30px;transition:background .15s}
+.cal-h button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.cal{gap:5px}
+.cal .dow{font-size:10.5px;font-weight:500;letter-spacing:.08em;padding-bottom:4px}
+.cal .d{border:0;border-radius:12px;min-height:56px;padding:7px 7px 6px;transition:transform .18s var(--ease),box-shadow .18s}
+.cal .d .n{font-size:11px;font-weight:500;opacity:.8}
+.cal .d .e{font-size:11.5px;font-weight:600;letter-spacing:-.025em}
+.cal .none{background:transparent;opacity:.5}
+.cal .none .n{opacity:.5}
+.d.f{border:1px dashed color-mix(in srgb,var(--blue) 38%,transparent)!important;background:var(--fut)}
+button.d:hover{box-shadow:0 0 0 1.5px var(--acc);transform:translateY(-1px)}
+.d.today{box-shadow:0 0 0 2px var(--acc)}
+.legend{gap:6px 14px;font-size:12px;margin-top:16px}
+.legend i{border-radius:4px}
+
+/* mobile top bar + dialog */
+.topbar{border:0;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);position:sticky;top:0;z-index:4}
+dialog{border:0;border-radius:26px;padding:28px;max-width:35rem;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair),0 40px 80px -20px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(8,10,9,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog h3{font-size:1.25rem;letter-spacing:-.02em}
+dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
+.jump{border:0;box-shadow:inset 0 0 0 1px var(--hair),0 8px 24px -8px rgba(0,0,0,.5);background:var(--panel)}
+main::-webkit-scrollbar-thumb{border-width:4px}
+
+@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}.cpanel{display:none}.hero h1{font-size:clamp(1.9rem,8vw,2.6rem)}}
+@media (max-width:560px){
+  .big{font-size:2.8rem}
+  .card{padding:18px;border-radius:20px}
+  .row{grid-template-columns:1fr 1fr;row-gap:16px}
+  .row>div{padding:0 12px}.row>div:nth-child(odd){padding-left:0;border-left:0}
+  .cal .d{min-height:46px}
+  .txt{font-size:16px}
+  .hero{padding:0 18px 20px}
+  .eyebrow{margin-bottom:20px}
+}
+</style>
 <script>(function(){var t="dark";try{var v=localStorage.getItem("juroom-theme");if(v==="light"||v==="dark")t=v}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
 </head>
 <body>
@@ -182,11 +334,11 @@ button,.chip,.ibtn{touch-action:manipulation}
     <button class="newchat" id="newchat" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
     <nav class="tools" aria-label="Tools">
       <h5>Tools</h5>
-      <button type="button" data-q="Open calendar">Calendar</button>
-      <button type="button" data-q="Next 7 days">Next 7 days</button>
-      <button type="button" data-q="How accurate are you?">Track record</button>
+      <button type="button" data-q="Open calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+      <button type="button" data-q="Next 7 days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6"/></svg>Next 7 days</button>
+      <button type="button" data-q="How accurate are you?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>Track record</button>
       <button type="button" data-q="Final project" class="hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>Final project &amp; video</button>
-      <button type="button" data-q="Add a data point">Add a data point</button>
+      <button type="button" data-q="Add a data point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add a data point</button>
     </nav>
     <div class="recent"><h5>Recent chats</h5><div id="recent"></div></div>
     <div class="grow"></div>
@@ -200,7 +352,7 @@ button,.chip,.ibtn{touch-action:manipulation}
   </aside>
   <section class="chat" id="chat">
     <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
-    <div class="hero" id="hero"><h1>What do you want to know about gas prices?</h1><p>Ask about a day or a price, or tap a date on the calendar.</p></div>
+    <div class="hero" id="hero"><button type="button" class="eyebrow" id="eyebrow" data-q="What’s the price tomorrow?" hidden><i></i><span id="eyeTxt"></span></button><h1>What do you want to know about gas prices?</h1><p>Ask about a day or a price, or tap a date on the calendar.</p></div>
     <main id="main"><div class="thread" id="thread" role="log" aria-live="polite"></div></main>
     <button class="jump" id="jump" type="button" aria-label="Jump to latest">&darr;</button>
     <div class="comp" id="comp">
@@ -481,6 +633,8 @@ function start(){
   var up=(H.meta&&H.meta.updated_utc)||F.generated_utc;$("upd").textContent="Refreshed "+up+" UTC. Trained through "+F.trained_through+".";
   $("about").onclick=function(){$("dlg").showModal()};
   var q1=future(1);
+  $("eyeTxt").innerHTML='Tomorrow, '+nice(iso(lastD+1))+' &nbsp;<b>'+usd(q1.pred,2)+'</b> &nbsp;<span style="opacity:.8">±'+Math.max(1,Math.round(q1.sd*100))+'¢</span>';
+  $("eyebrow").hidden=false;
   var starters=["What\u2019s the price tomorrow?","Next 7 days","Will it be above "+usd(Math.round(future(1).pred*20)/20,2)+" tomorrow?","How accurate are you?","Final project"];
   $("starters").innerHTML=starters.map(function(c){return '<button type="button" class="chip" data-q="'+esc(c)+'">'+esc(c)+'</button>'}).join("");
   wire(document.body);
