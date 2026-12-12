@@ -34,6 +34,6 @@ out = dict(
     ablation=rows, near_money=bins,
     overall=dict(model=round(overall("Model (A5)"), 3), persistence=round(overall("Persistence"), 3), market=round(overall("Kalshi market"), 3)),
     holdout=dict(window="Oct 20 - Nov 20, 2026 (minus Nov 4-7)", frozen=(R / "FROZEN.json").exists()),
-    video=dict(url="media/team5-ethics-societal-impact.mp4", page="video.html", minutes=13.97))
+    video=dict(url="media/team5-ethics-societal-impact.mp4", page="video.html", minutes=14.04))
 (ROOT / "docs" / "final.json").write_text(json.dumps(out, indent=1))
 print(json.dumps(out["overall"]), len(rows), "ablation rows,", len(bins), "bins; holdout frozen:", out["holdout"]["frozen"])
