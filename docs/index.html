@@ -307,6 +307,22 @@ dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
   .tick{padding:8px 14px;gap:10px}.tick .hm{display:none}
   .big{font-size:2.3rem}.row{grid-template-columns:1fr 1fr;row-gap:14px}.row>div:nth-child(odd){padding-left:0;border-left:0}
 }
+
+/* sidebar declutter */
+.side{overflow:hidden;gap:0}
+.side .grow{display:none}
+.recent{flex:1;min-height:0;overflow-y:auto;margin-top:16px;scrollbar-width:thin;scrollbar-color:transparent transparent}
+.recent:hover{scrollbar-color:var(--scr2) transparent}
+.recent::-webkit-scrollbar{width:6px}.recent::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}.recent:hover::-webkit-scrollbar-thumb{background:var(--scr2)}
+.recent .it button.t{padding:6px 8px;font-size:13px}
+.model{flex:none;padding:10px 2px 0;margin-top:8px;border-top:1px solid var(--line)}
+.model h5{display:none}
+.model p#upd{display:none}
+.model .pill{width:100%;justify-content:flex-start;border:0;padding:4px 6px;font-size:12px;color:var(--mut)}
+.mrow{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.mrow .link{padding:6px;font-size:12.5px}
+.mrow .theme{padding:6px 8px;margin:0;width:auto!important}
+.mrow .theme .tl{display:none}
 </style>
 <script>(function(){var t="dark";try{var v=localStorage.getItem("juroom-theme");if(v==="light"||v==="dark")t=v}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
 </head>
@@ -329,8 +345,7 @@ dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
       <h5>Model</h5>
       <span class="pill" id="status"><i></i><span>Loading&hellip;</span></span>
       <p id="upd"></p>
-      <button class="link" id="about" type="button">About this model</button>
-      <button class="theme" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button>
+      <div class="mrow"><button class="link" id="about" type="button">About</button><button class="theme" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div>
     </div>
   </aside>
   <section class="chat" id="chat">
@@ -682,7 +697,7 @@ function start(){
   var stale=todayN-lastD>2;
   $("status").className="pill"+(stale?" stale":"");
   $("status").lastChild.textContent=stale?"Data through "+nice(F.last_aaa_date):"Live · data through "+nice(F.last_aaa_date);
-  var up=(H.meta&&H.meta.updated_utc)||F.generated_utc;$("upd").textContent="Refreshed "+up+" UTC. Trained through "+F.trained_through+".";
+  var up=(H.meta&&H.meta.updated_utc)||F.generated_utc;$("upd").textContent="Refreshed "+up+" UTC. Trained through "+F.trained_through+".";$("status").title=$("upd").textContent;
   $("about").onclick=function(){$("dlg").showModal()};
   var q1=future(1);
   market(q1);
