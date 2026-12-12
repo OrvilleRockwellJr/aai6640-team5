@@ -1,0 +1,128 @@
+{
+ "window": "Aug 20 - Oct 19, 2026 (61 settlement days; development data, not the final test)",
+ "ablation": [
+  {
+   "model": "A0 Persistence",
+   "crps": 0.2138,
+   "nll": 0.7089,
+   "brier": 0.1023,
+   "cov80": 0.803,
+   "mae_cents": 27.2
+  },
+  {
+   "model": "A0 Momentum",
+   "crps": 0.1784,
+   "nll": 0.4932,
+   "brier": 0.0859,
+   "cov80": 0.852,
+   "mae_cents": 23.2
+  },
+  {
+   "model": "A0 Daily ECM",
+   "crps": 0.1462,
+   "nll": 0.5842,
+   "brier": 0.0706,
+   "cov80": 0.77,
+   "mae_cents": 19.1
+  },
+  {
+   "model": "A1 GARCH(1,1)-t alone",
+   "crps": 0.2001,
+   "nll": 0.2667,
+   "brier": 0.0946,
+   "cov80": 0.82,
+   "mae_cents": 27.2
+  },
+  {
+   "model": "A2 Gaussian LSTM",
+   "crps": 0.1335,
+   "nll": 0.8756,
+   "brier": 0.0651,
+   "cov80": 0.754,
+   "mae_cents": 17.6
+  },
+  {
+   "model": "A3 Student-t LSTM, no GARCH",
+   "crps": 0.1248,
+   "nll": -0.1894,
+   "brier": 0.0602,
+   "cov80": 0.721,
+   "mae_cents": 15.8
+  },
+  {
+   "model": "A4 Student-t LSTM + GARCH feature, no anchor",
+   "crps": 0.1295,
+   "nll": -0.1086,
+   "brier": 0.0617,
+   "cov80": 0.672,
+   "mae_cents": 16.7
+  },
+  {
+   "model": "A5 GARCH-LSTM-t (main)",
+   "crps": 0.1312,
+   "nll": -0.1341,
+   "brier": 0.0629,
+   "cov80": 0.705,
+   "mae_cents": 16.8
+  },
+  {
+   "model": "A6 GARCH-LSTM-t, no w_drift",
+   "crps": 0.1285,
+   "nll": -0.1595,
+   "brier": 0.0614,
+   "cov80": 0.738,
+   "mae_cents": 16.5
+  }
+ ],
+ "near_money": [
+  {
+   "bin": "0-1c (at the money)",
+   "contracts": 247,
+   "model": 0.802,
+   "persistence": 0.692,
+   "market": 0.85
+  },
+  {
+   "bin": "1-2c",
+   "contracts": 243,
+   "model": 0.918,
+   "persistence": 0.877,
+   "market": 0.938
+  },
+  {
+   "bin": "2-3c",
+   "contracts": 243,
+   "model": 0.975,
+   "persistence": 0.951,
+   "market": 0.992
+  },
+  {
+   "bin": "3-5c",
+   "contracts": 317,
+   "model": 0.965,
+   "persistence": 0.956,
+   "market": 0.965
+  },
+  {
+   "bin": ">5c",
+   "contracts": 57,
+   "model": 0.842,
+   "persistence": 0.842,
+   "market": 0.842
+  }
+ ],
+ "overall": {
+  "model": 0.914,
+  "persistence": 0.873,
+  "market": 0.933
+ },
+ "holdout": {
+  "window": "Oct 20 - Nov 20, 2026 (minus Nov 4-7)",
+  "frozen": false
+ },
+ "video": {
+  "url": "media/team5-ethics-societal-impact.mp4",
+  "page": "video.html",
+  "minutes": 13.97
+ }
+}

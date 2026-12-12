@@ -1,4 +1,4 @@
-﻿# AAI6640 Team 5 - Applied Deep Learning
+# AAI6640 Team 5 - Applied Deep Learning
 
 Team project: a GARCH-LSTM-t model for US retail gasoline prices (AAA daily and EIA weekly), scored against Kalshi gas-price markets.
 
@@ -72,3 +72,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Short version: pull before you start, wo
 
 ## Juroom: model pinning and data refresh
 The app (docs/) is named Juroom ("five" in Wolof, for Team 5). It runs the midterm-project model in `model/` (trained through 2026-11-03) and stays on it until the final version is added; the weekly retrain workflow is manual-only. The daily workflow refreshes AAA, FRED and Kalshi data (`tools/update_daily.py`), grades yesterday's forecast and freezes tomorrow's. Chats are saved in the visitor's browser (localStorage).
+
+
+## Final project view and team video
+| Path | What it is |
+|---|---|
+| `docs/video.html` | Shareable page for the Team 5 Ethics & Societal Impact video (`/aai6640-team5/video.html`). Send this link instead of emailing the file |
+| `docs/media/` | The compressed video (24 MB) and its poster image |
+| `docs/final.json` | Post-midterm results shown in the app's "Final project" view: ablation table, accuracy by distance from the strike, holdout status |
+| `tools/build_final.py` | Rebuilds `docs/final.json` from `results/ablation_daily.csv` and `results/diagnostics_near_money.csv`. Run it after re-running the ablation or diagnostics. It never reads the protected holdout |
+
+Open `docs/index.html#final` to land directly on the Final project view.
