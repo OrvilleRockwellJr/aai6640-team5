@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Juroom</title>
+<title>Juroom: gas price forecasts</title>
+<meta name="theme-color" content="#151716">
+<meta property="og:title" content="Juroom: gas price forecasts">
+<meta property="og:description" content="A probabilistic forecast of the U.S. average gas price, with a calendar of past forecasts and the Team 5 final project video.">
+<meta property="og:image" content="media/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A forecasting model for the U.S. average gas price. Ask about a day or a price, or use the calendar to see past forecasts and predictions with confidence.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E6F68'/%3E%3Cpath d='M14 44 26 30l9 8 15-18' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -139,6 +144,34 @@ body:not(.has) .jump{display:none}
 .recent .it:hover button.x{visibility:visible}
 .theme{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 11px;font-size:13.5px;color:var(--ink)}.theme:hover{background:var(--hov)}.theme svg{width:15px;height:15px}.side .theme{margin:6px 0 2px;width:100%;justify-content:center}
 .recent .none{font-size:13px;color:var(--faint);padding:2px 10px}
+
+/* ---- final project view + polish ---- */
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vid{margin-top:10px;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;margin-top:10px}
+.tbl th{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tr.main td{background:var(--accl);font-weight:600}
+.tbl td.best{color:var(--acc);font-weight:650}
+.tblwrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.nm{display:grid;grid-template-columns:7.6rem 1fr 3.4rem;gap:6px 10px;align-items:center;font-size:13.5px;margin-top:8px;font-variant-numeric:tabular-nums}
+.nm .lab{color:var(--mut)}.nm .tr{height:8px;border-radius:99px;background:var(--trk);position:relative}
+.nm .tr i{position:absolute;left:0;top:0;height:100%;border-radius:99px}
+.k-m{background:var(--acc)}.k-p{background:var(--faint)}.k-k{background:var(--blue)}
+.kl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:10px}
+.kl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.pts{margin:8px 0 0;padding-left:1.1rem;font-size:14.5px;line-height:1.5}.pts li{margin:4px 0}
+.badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px;background:var(--amber);color:var(--ink)}
+.tools button{display:flex;align-items:center;gap:9px}
+.tools button svg{width:16px;height:16px;flex:none;opacity:.75}
+.tools button.hl{background:var(--accl)}
+.topbar .ibtn{padding:7px 12px}
+button,.chip,.ibtn{touch-action:manipulation}
+.topbar>div:last-child{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.topbar .theme .tl{display:none}.topbar .theme{padding:7px 9px!important}.topbar .ibtn{padding:7px 10px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+@media (max-width:560px){.nm{grid-template-columns:5.6rem 1fr 3rem}.tbl{font-size:12.5px}.tbl td,.tbl th{padding:6px 5px}}
 </style>
 <script>(function(){var t="dark";try{var v=localStorage.getItem("juroom-theme");if(v==="light"||v==="dark")t=v}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
 </head>
@@ -152,6 +185,7 @@ body:not(.has) .jump{display:none}
       <button type="button" data-q="Open calendar">Calendar</button>
       <button type="button" data-q="Next 7 days">Next 7 days</button>
       <button type="button" data-q="How accurate are you?">Track record</button>
+      <button type="button" data-q="Final project" class="hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>Final project &amp; video</button>
       <button type="button" data-q="Add a data point">Add a data point</button>
     </nav>
     <div class="recent"><h5>Recent chats</h5><div id="recent"></div></div>
@@ -165,9 +199,9 @@ body:not(.has) .jump{display:none}
     </div>
   </aside>
   <section class="chat" id="chat">
-    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
+    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
     <div class="hero" id="hero"><h1>What do you want to know about gas prices?</h1><p>Ask about a day or a price, or tap a date on the calendar.</p></div>
-    <main id="main"><div class="thread" id="thread"></div></main>
+    <main id="main"><div class="thread" id="thread" role="log" aria-live="polite"></div></main>
     <button class="jump" id="jump" type="button" aria-label="Jump to latest">&darr;</button>
     <div class="comp" id="comp">
       <form id="form" autocomplete="off">
@@ -183,7 +217,7 @@ body:not(.has) .jump{display:none}
 <dialog id="dlg"><h3>About Juroom</h3>
 <p>Juroom forecasts the AAA national average price for regular gasoline. It is a GARCH&ndash;LSTM network that outputs a probability distribution for the next day. <em>Juroom</em> is &ldquo;five&rdquo; in Wolof, for Team 5.</p>
 <p><b>Made by</b> Team 5 of Applied Deep Learning (AAI 6640) at Northeastern University: <a href="https://orvillerockwelljr.com" target="_blank" rel="noopener">Orville Rockwell Jr.</a> (team lead), Yi-Ting Lin, Wenjun Chen and Yixin Tian.</p>
-<p><b>Model and data.</b> Juroom runs the midterm-project model (<span id="mv">trained through Nov 3, 2026</span>) and stays on it until the final version is added. The model itself is not retrained. Its data refreshes every morning from AAA, FRED and Kalshi, and each day&rsquo;s forecast is frozen before the price is published.</p>
+<p><b>Model and data.</b> Juroom runs the project model (<span id="mv">trained through Nov 3, 2026</span>) and its weights have not changed since the midterm. What changed after the midterm is the testing: the ablation study, the near-the-money and per-day diagnostics, and a locked final test window (see <em>Final project</em>). The model itself is not retrained. Its data refreshes every morning from AAA, FRED and Kalshi, and each day&rsquo;s forecast is frozen before the price is published.</p>
 <p>It predicts one day at a time. For later days it carries the drift forward with a fade and widens the range at the rate measured on held-out days, so confidence drops the further out you ask.</p>
 <p><b>Your chats</b> are saved in this browser only, not on a server.</p>
 <p><a href="https://github.com/OrvilleRockwellJr/aai6640-team5" target="_blank" rel="noopener">Source code</a></p>
@@ -208,7 +242,7 @@ function dn(s){return Math.round(new Date(s+"T12:00:00").getTime()/864e5)}
 function iso(n){return new Date(n*864e5+12*36e5).toISOString().slice(0,10)}
 function nice(s){var d=new Date(s+"T12:00:00");return DOW[d.getDay()]+", "+MS[d.getMonth()]+" "+d.getDate()}
 function long(s){return new Date(s+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}
-var H,F,by={},lastD,A,mu,todayN;
+var H,F,FIN,by={},lastD,A,mu,todayN;
 function sdPct(h){return h<=7?SD[h-1]:SD[6]+0.18*(h-7)}
 function future(h){
   var dr=0,k;for(k=0;k<h;k++)dr+=mu*Math.pow(FADE,k);
@@ -337,6 +371,22 @@ function accuracyCard(){
   html+='<p class="note">Only days the model was not trained on are counted.</p></div>';
   return html;
 }
+function finalCard(){
+  var f=FIN,h='<div class="txt"><p>Team 5&rsquo;s final presentation covers who is exposed when a forecast looks more certain than it is. Here it is, with what we measured after the midterm.</p></div>';
+  h+='<div class="card"><h4>Team video<span class="tag">14 min</span></h4><div class="vid"><video controls preload="metadata" poster="'+f.video.url.replace(/[^/]*$/,"poster.jpg")+'" src="'+f.video.url+'"></video></div><div class="acts"><a class="pri" href="'+f.video.page+'">Open video page</a><a href="'+f.video.url+'" download>Download</a></div><p class="note">Ethics &amp; Societal Impact presentation (AAI 6640, Team 5). The link above is a plain web address, so it can be shared instead of emailing the file.</p></div>';
+  var best=function(k,lo){var v=f.ablation.filter(function(r){return r[k]!=null}).map(function(r){return r[k]});return lo?Math.min.apply(0,v):Math.max.apply(0,v)};
+  var bC=best("crps",1),bN=best("nll",1),bB=best("brier",1);
+  h+='<div class="card"><h4>Ablation: does each part earn its place?</h4><div class="tblwrap"><table class="tbl"><thead><tr><th>Model</th><th>CRPS</th><th>NLL</th><th>Brier</th><th>80% cov.</th></tr></thead><tbody>'+f.ablation.map(function(r){
+    var c=function(v,b,d){return '<td'+(v!=null&&v===b?' class="best"':'')+'>'+(v==null?'&ndash;':v.toFixed(d||3))+'</td>'};
+    return '<tr'+(/main/.test(r.model)?' class="main"':'')+'><td>'+esc(r.model)+'</td>'+c(r.crps,bC)+c(r.nll,bN)+c(r.brier,bB)+'<td>'+(r.cov80==null?'&ndash;':Math.round(r.cov80*100)+'%')+'</td></tr>'}).join("")+'</tbody></table></div><p class="note">Lower is better in every column except coverage, which should be near 80%. Teal marks the best score. Window: '+esc(f.window)+'.</p>';
+  h+='<ul class="pts"><li>The extra GARCH parts did not beat the simpler Student-t LSTM on these scores, and the main model&rsquo;s 80% ranges covered only about '+Math.round(f.ablation.filter(function(r){return /main/.test(r.model)})[0].cov80*100)+'% of days, so its ranges run too narrow.</li><li>What GARCH did buy is steadier training across random seeds, not accuracy. We kept it because it was chosen before the test window was seen.</li></ul></div>';
+  h+='<div class="card"><h4>Accuracy by distance from the strike</h4><div class="kl"><span><i class="k-m"></i>Juroom</span><span><i class="k-p"></i>Same as yesterday</span><span><i class="k-k"></i>Kalshi market</span></div>';
+  f.near_money.forEach(function(b){var w=function(v){return (v*100).toFixed(0)};
+    h+='<div class="nm"><span class="lab">'+esc(b.bin.replace(" (at the money)",""))+'</span><div><div class="tr"><i class="k-m" style="width:'+w(b.model)+'%"></i></div><div class="tr" style="margin-top:4px"><i class="k-p" style="width:'+w(b.persistence)+'%"></i></div><div class="tr" style="margin-top:4px"><i class="k-k" style="width:'+w(b.market)+'%"></i></div></div><b>'+w(b.model)+'%</b></div>'});
+  h+='<p class="note">Overall: Juroom <b>'+Math.round(f.overall.model*100)+'%</b>, same-as-yesterday '+Math.round(f.overall.persistence*100)+'%, Kalshi '+Math.round(f.overall.market*100)+'%. The weak spot is the closest strikes and big one-day jumps (for example Sep 9, when gas rose more than 7 cents and the model expected under half a cent).</p></div>';
+  h+='<div class="card"><h4>Test discipline'+(f.holdout.frozen?'':'<span class="badge">final test not yet scored</span>')+'</h4><p class="sub" style="margin:6px 0 0">After the midterm, the professor pointed out that the Aug 20 &ndash; Oct 19 window had been checked too many times to count as a fair test. We set aside <b>'+esc(f.holdout.window)+'</b> as a locked final test: every read of it is logged, and the model for it is trained only through June 30. The numbers above come from the earlier window, so treat them as development results.</p><div class="acts"><a href="'+REPO+'" target="_blank" rel="noopener">Code &amp; notebooks</a><a href="'+REPO+'/tree/main/results" target="_blank" rel="noopener">Results files</a></div></div>';
+  return h;
+}
 function addCard(){
   return '<div class="txt"><p>Prices come in automatically every morning from AAA and FRED. If a day was missed, you can add it. Entries from project members are added right away; anyone else’s are reviewed first.</p></div><div class="acts"><a class="pri" href="'+REPO+'/issues/new?template=add-data.yml" target="_blank" rel="noopener">Add a data point</a><a href="'+REPO+'/actions/workflows/daily-update.yml" target="_blank" rel="noopener">Run the update now</a></div><p class="note">Every Sunday the model is refit on everything collected. Both buttons open GitHub; running the update needs access to the project.</p>';
 }
@@ -402,6 +452,7 @@ function parsePrice(t){
 function answer(raw){
   var t=raw.toLowerCase(),ds=parseDate(t),k=parsePrice(t),chips=["Open calendar","Next 7 days","How accurate are you?"];
   if(/\b(help|what can you|how do (i|you)|what do you)\b/.test(t))return botMsg(helpHtml(),chips);
+  if(/\b(final project|video|presentation|ethic|ablation|holdout|post-?midterm|since (the )?midterm|what.?s new|results)\b/.test(t)&&FIN)return botMsg(finalCard(),["How accurate are you?","Open calendar"]);
   if(/\b(accura|how good|track record|score|reliable|trust)/.test(t))return botMsg(accuracyCard(),["Open calendar","Next 7 days"]);
   if(/\b(add|submit|missing|update|refresh|retrain|new data)\b/.test(t)&&!ds&&!k)return botMsg(addCard(),["Open calendar","Tomorrow’s price"]);
   if(/\bcalendar\b|\bpast forecasts?\b|\bhistory\b/.test(t))return botMsg(window.innerWidth>1100?'<div class="txt"><p>The calendar is open on the right. Tap any day: colored days show how far off a past forecast was, dashed days show a prediction with its confidence.</p></div>':calCard(),["Next 7 days","How accurate are you?"]);
@@ -430,7 +481,7 @@ function start(){
   var up=(H.meta&&H.meta.updated_utc)||F.generated_utc;$("upd").textContent="Refreshed "+up+" UTC. Trained through "+F.trained_through+".";
   $("about").onclick=function(){$("dlg").showModal()};
   var q1=future(1);
-  var starters=["What\u2019s the price tomorrow?","Next 7 days","Will it be above "+usd(Math.round(future(1).pred*20)/20,2)+" tomorrow?","How accurate are you?"];
+  var starters=["What\u2019s the price tomorrow?","Next 7 days","Will it be above "+usd(Math.round(future(1).pred*20)/20,2)+" tomorrow?","How accurate are you?","Final project"];
   $("starters").innerHTML=starters.map(function(c){return '<button type="button" class="chip" data-q="'+esc(c)+'">'+esc(c)+'</button>'}).join("");
   wire(document.body);
   calendar($("sidecal"));
@@ -438,10 +489,10 @@ function start(){
   $("newchat").onclick=newChat;$("newchat2").onclick=newChat;
   $("mv").textContent="trained through "+nice(F.trained_through);
   $("form").onsubmit=function(e){e.preventDefault();var v=$("q").value;$("q").value="";ask(v)};
-  $("q").focus();
+  if(/^#(final|video|project)/.test(location.hash)&&FIN)ask("Final project");else $("q").focus();
 }
-Promise.all([fetch("history.json",{cache:"no-store"}).then(function(r){return r.json()}),fetch("forecast.json",{cache:"no-store"}).then(function(r){return r.json()})])
- .then(function(a){H=a[0];F=a[1];start()})
+Promise.all([fetch("history.json",{cache:"no-store"}).then(function(r){return r.json()}),fetch("forecast.json",{cache:"no-store"}).then(function(r){return r.json()}),fetch("final.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})])
+ .then(function(a){H=a[0];F=a[1];FIN=a[2];start()})
  .catch(function(e){$("status").lastChild.textContent="Could not load data";console.error(e)});
 })();
 
