@@ -170,34 +170,170 @@ body:not(.has) .jump{display:none}
 .topbar .ibtn{padding:7px 12px}
 button,.chip,.ibtn{touch-action:manipulation}
 .topbar>div:last-child{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.topbar .theme .tl{display:none}.topbar .theme{padding:7px 9px!important}.topbar .ibtn{padding:7px 10px;white-space:nowrap}
-
-/* ---- UX pass: snapshot card, tidier calendar, icons ---- */
-.snap{width:100%;text-align:left;margin-top:22px;display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:18px 22px;box-shadow:0 1px 2px var(--shadow);transition:border-color .15s,transform .15s}
-.snap:hover{border-color:var(--accb)}
-.snap:active{transform:scale(.995)}
-.snap .lab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.snap .lab em{font-style:normal;color:var(--acc);letter-spacing:.02em;text-transform:none;font-size:13px}
-.snap .big{font-size:2.9rem}
-.snap .chg{font-size:13.5px;color:var(--mut);margin-top:2px}
-.snap .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.snap .st span{display:block;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
-.snap .st b{font-size:1.1rem;font-variant-numeric:tabular-nums;font-weight:600}
-.snap .rg{grid-column:1/-1;margin-top:6px}
-.snap .rg .bar{position:relative;height:8px;background:var(--trk);border-radius:99px}
-.snap .rg .bar i{position:absolute;top:0;height:100%;background:var(--accb);border-radius:99px}
-.snap .rg .bar u{position:absolute;top:-3px;width:3px;height:14px;background:var(--acc);border-radius:2px}
-.snap .rg small{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px;font-variant-numeric:tabular-nums}
-body:not(.has) .below{max-width:46rem;width:100%}
-.cal .d.f .e{font-size:12px;letter-spacing:-.01em}
+/* from UX pass (PR #23) */
 .cal .d{transition:box-shadow .12s}
-.tools button svg{width:16px;height:16px;flex:none;opacity:.7}
 .tools button:hover svg{opacity:1}
 .hero h1{text-wrap:balance}
 .cpanel .legend i.td{border:2px solid var(--ink);background:transparent}
 .cpanel{scrollbar-width:thin}
-@media (max-width:560px){.snap{grid-template-columns:1fr;padding:16px}.snap .big{font-size:2.5rem}.snap .st{margin-top:4px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 @media (max-width:560px){.nm{grid-template-columns:5.6rem 1fr 3rem}.tbl{font-size:12.5px}.tbl td,.tbl th{padding:6px 5px}}
+</style>
+<style id="v28">
+/* ===== v28: market-terminal x Claude. Flat, hairline, mono numerals. Same palette. ===== */
+:root{--mono:ui-monospace,"SF Mono","JetBrains Mono","Roboto Mono",Menlo,Consolas,monospace;--hair:var(--line);--up:var(--acch);--dn:var(--rose2)}
+body{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em}
+.mono,.cal .e,.wk,.tbl td,.tbl th:not(:first-child),.nm,.row b,.chg,.tick b{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* frame */
+.app{grid-template-columns:224px minmax(0,1fr) 340px}
+.side{background:var(--side);border-right:1px solid var(--line);padding:16px 10px 12px;gap:2px}
+.cpanel{border-left:1px solid var(--line);background:var(--bg);padding:18px 14px}
+.brand{font-size:14.5px;font-weight:600;padding:2px 6px 14px}
+.logo{width:24px;height:24px;border-radius:7px;background:var(--acc)}
+.newchat{border:1px solid var(--line2);background:transparent;border-radius:9px;padding:8px 11px;font-size:13.5px;margin-bottom:12px}
+.newchat:hover{background:var(--hov2);border-color:var(--line3)}
+.side h5,.cpanel h5,.strikes h5{font-size:10.5px;font-weight:600;letter-spacing:.1em;color:var(--faint);margin:0 0 8px 6px}
+.tools button{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;font-size:13.5px;color:var(--mut)}
+.tools button svg{width:15px;height:15px;flex:none;opacity:.8}
+.tools button:hover{background:var(--hov2);color:var(--ink)}
+.tools button.hl{background:var(--accl);color:var(--ink)}.tools button.hl svg{color:var(--acc);opacity:1}
+.recent .it button.t{font-size:13px;color:var(--mut)}.recent .it:hover,.recent .it.cur{background:var(--hov2)}.recent .it.cur button.t{color:var(--ink)}
+.pill{border:1px solid var(--line);background:transparent;font-size:12px;padding:4px 9px;gap:6px;white-space:nowrap}
+.link{font-size:12.5px;color:var(--mut);text-decoration:none}.link:hover{color:var(--acc)}
+.theme{border:0;background:transparent;color:var(--mut);border-radius:8px;font-size:13px}.theme:hover{background:var(--hov2);color:var(--ink)}
+.side .theme{justify-content:flex-start;padding:7px 8px;margin:2px 0 0}
+
+/* ticker (shown once a chat is running) */
+.tick{display:none;align-items:center;gap:14px;padding:9px 20px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden}
+body.has .tick{display:flex}
+.tick b{color:var(--ink);font-weight:600}
+.tick .sep{width:1px;height:14px;background:var(--line2)}
+.tick .px{font-family:inherit;font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink);font-weight:600}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.1em;color:var(--mut)}
+.live i{width:6px;height:6px;border-radius:50%;background:#3BA776}
+.chg{font-size:12.5px;font-weight:600}.chg.up{color:var(--up)}.chg.dn{color:var(--dn)}.chg.fl{color:var(--mut)}
+
+/* home = market panel */
+body:not(.has) .chat{justify-content:flex-start}
+.hero{flex:1;min-height:0;overflow-y:auto;align-items:stretch;justify-content:flex-start;text-align:left;padding:20px 28px 10px;width:100%;max-width:54rem;margin:0 auto}
+body:not(.has) .comp{flex:none;display:block;max-width:54rem}
+body:not(.has) .below{flex:none}
+body:not(.has) .fine{margin-top:8px}
+.mkt[hidden]{display:none}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.sym{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.sym b{color:var(--ink);font-weight:600;letter-spacing:.02em}
+.pxrow{display:flex;align-items:baseline;gap:12px;margin-top:6px}
+.px{font-family:inherit;font-size:clamp(2.1rem,4.6vw,3rem);font-weight:600;letter-spacing:-.04em;line-height:1;color:var(--ink)}
+.asof{font-size:12px;color:var(--faint);margin-top:6px}
+.rng{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.rng button{border:0;background:transparent;color:var(--mut);font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px}
+.rng button:hover{color:var(--ink)}.rng button.on{background:var(--hov2);color:var(--ink)}
+.cbox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 8px 4px 10px}
+.cleg{font-size:12px;color:var(--mut);padding:2px 4px 6px;min-height:22px;display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono)}
+.cleg i{display:inline-block;width:10px;height:2px;margin-right:6px;vertical-align:3px}
+.cleg b{color:var(--ink);font-weight:600}
+#mChart{position:relative;touch-action:pan-y}
+#mChart svg{display:block;width:100%;overflow:visible}
+#mChart svg text{font-family:var(--mono);font-size:10.5px;fill:var(--faint)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--panel)}
+.stats>div{padding:12px 14px;border-left:1px solid var(--line)}.stats>div:first-child{border-left:0}
+.stats span{display:block;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.stats b{font-family:var(--mono);font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+.strikes{margin-top:18px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem 4.6rem 4.6rem;gap:10px;align-items:center;padding:6px 6px;border-top:1px solid var(--line);font-size:14px}
+.srow:last-child{border-bottom:1px solid var(--line)}
+.srow .k{font-family:var(--mono);font-weight:600}.srow .k small{font-family:inherit;font-weight:400;color:var(--mut);margin-left:6px}
+.srow .pr{height:4px;border-radius:2px;background:var(--trk);position:relative;overflow:hidden}.srow .pr i{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
+.srow button{font-family:var(--mono);font-size:12.5px;font-weight:600;border-radius:7px;padding:6px 0;border:1px solid var(--line2);background:transparent;transition:background .15s}
+.srow .y{background:var(--accl);border-color:var(--accb);color:var(--acch)}.srow .y:hover{background:var(--accb)}
+.srow .n{color:var(--mut)}.srow .n:hover{background:var(--hov2)}
+
+/* composer */
+.comp{max-width:54rem;padding:6px 28px 12px}
+form{border:1px solid var(--line2);border-radius:12px;padding:6px 6px 6px 16px;background:var(--panel);box-shadow:none}
+form:focus-within{border-color:var(--acc);box-shadow:none}
+input[type=text]{font-size:15.5px}
+form button{width:36px;height:36px;border-radius:9px;background:var(--acc)}form button:hover:not(:disabled){background:var(--acch)}
+.chips{gap:6px;margin-top:10px}
+.below .chips{justify-content:flex-start;margin-top:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.below .chips::-webkit-scrollbar{display:none}.chip{white-space:nowrap;flex:none}
+.chip{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 12px;font-size:13px;color:var(--mut)}
+.chip:hover{background:var(--hov2);color:var(--ink);border-color:var(--line3)}
+.fine{text-align:left;font-size:11.5px;color:var(--faint)}
+
+/* thread */
+.thread{max-width:48rem;gap:26px;padding-top:26px}
+.msg{animation:rise .25s ease both}@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.av{width:24px;height:24px;border-radius:7px;background:var(--acc)}.av svg{width:14px;height:14px}
+.txt{font-family:inherit;font-size:16px;line-height:1.62}
+.msg.user .bubble{background:var(--hov2);border-radius:12px;padding:9px 14px;font-size:15px}
+
+/* cards = panels */
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--panel);box-shadow:none;margin-top:10px}
+.card h4{font-size:10.5px;font-weight:600;letter-spacing:.1em;color:var(--faint)}
+.big{font-size:2.8rem;font-weight:600;letter-spacing:-.045em;line-height:1;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.tag,.badge{border-radius:5px;padding:1px 7px;font-size:10.5px;font-weight:600;letter-spacing:.07em;margin-left:8px}
+.row{gap:0;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.row>div{padding:0 14px;border-left:1px solid var(--line)}.row>div:first-child{padding-left:0;border-left:0}
+.row div span{font-size:10.5px;font-weight:600;letter-spacing:.09em}
+.row div b{font-size:1.15rem;font-weight:600}
+.meter{height:4px;border-radius:2px;background:var(--trk)}.meter i{background:var(--acc);border-radius:2px}
+.note{font-size:12.5px}
+.acts a,.acts button{border:1px solid var(--line2);background:transparent;border-radius:8px;padding:7px 13px;font-size:13px}
+.acts a:hover,.acts button:hover{background:var(--hov2)}.acts a.pri{background:var(--acc);border-color:var(--acc);color:#fff}.acts a.pri:hover{background:var(--acch)}
+.wk .bar{height:5px;border-radius:2px}.wk .bar i{border-radius:2px;background:var(--accb)}.wk .bar u{width:2px;border-radius:0;top:-3px;height:11px}
+.wk .hd,.tbl th{font-size:10.5px;font-weight:600;letter-spacing:.09em}
+.tbl th,.tbl td{border-bottom:1px solid var(--line)}.tbl tr:last-child td{border-bottom:0}
+.nm .tr{height:5px;border-radius:2px}.nm .tr i{border-radius:2px}
+.vid{border-radius:10px;border:1px solid var(--line)}
+svg text{font-size:10.5px}
+
+/* calendar */
+.cal-h b{font-size:14px;font-weight:600}.cal-h button{border:1px solid var(--line);background:transparent;border-radius:8px;width:30px;height:28px}
+.cal{gap:4px}.cal .dow{font-size:10px;font-weight:600;letter-spacing:.08em}
+.cal .d{border-radius:7px;min-height:50px;padding:5px 6px}
+.cal .d .n{font-size:10.5px}.cal .d .e{font-size:11px;font-weight:600;letter-spacing:-.03em}
+.d.f{border:1px dashed var(--line3)!important;background:transparent}.d.f .e{color:var(--blue)}
+.d.today{box-shadow:0 0 0 1.5px var(--ink)}
+button.d:hover{box-shadow:0 0 0 1.5px var(--acc)}
+.legend{font-size:11.5px}
+
+.topbar{border-bottom:1px solid var(--line);background:var(--bg)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
+dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
+#dlg{width:min(34rem,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;padding:22px 22px 0;overscroll-behavior:contain}
+#dlg .acts{position:sticky;bottom:0;margin:16px -22px 0;padding:12px 22px 16px;background:var(--panel);border-top:1px solid var(--line);justify-content:flex-end}
+#dlg .acts button{width:auto;height:auto;display:inline-block;padding:8px 18px;color:var(--ink);background:transparent}
+#dlg .acts button:hover{background:var(--hov2)}
+@media (max-width:560px){#dlg{padding:18px 16px 0;font-size:14.5px}#dlg .acts{margin:14px -16px 0;padding:10px 16px 14px}}
+.jump{box-shadow:none;border:1px solid var(--line2)}
+
+@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}.cpanel{display:none}}
+@media (max-width:640px){
+  .hero{padding:14px 16px 8px}.comp{padding:6px 14px 10px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>div:nth-child(3){border-left:0}.stats>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .srow{grid-template-columns:minmax(0,1fr) 4.2rem 4.2rem;gap:6px}.srow .pr,.srow .k small{display:none}
+  .mh{flex-direction:column;gap:10px}
+  .tick{padding:8px 14px;gap:10px}.tick .hm{display:none}
+  .big{font-size:2.3rem}.row{grid-template-columns:1fr 1fr;row-gap:14px}.row>div:nth-child(odd){padding-left:0;border-left:0}
+}
+
+/* sidebar declutter */
+.side{overflow:hidden;gap:0}
+.side .grow{display:none}
+.recent{flex:1;min-height:0;overflow-y:auto;margin-top:16px;scrollbar-width:thin;scrollbar-color:transparent transparent}
+.recent:hover{scrollbar-color:var(--scr2) transparent}
+.recent::-webkit-scrollbar{width:6px}.recent::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}.recent:hover::-webkit-scrollbar-thumb{background:var(--scr2)}
+.recent .it button.t{padding:6px 8px;font-size:13px}
+.model{flex:none;padding:10px 2px 0;margin-top:8px;border-top:1px solid var(--line)}
+.model h5{display:none}
+.model p#upd{display:none}
+.model .pill{width:100%;justify-content:flex-start;border:0;padding:4px 6px;font-size:12px;color:var(--mut)}
+.mrow{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.mrow .link{padding:6px;font-size:12.5px}
+.mrow .theme{padding:6px 8px;margin:0;width:auto!important}
+.mrow .theme .tl{display:none}
 </style>
 <script>(function(){var t="dark";try{var v=localStorage.getItem("juroom-theme");if(v==="light"||v==="dark")t=v}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
 </head>
@@ -209,10 +345,10 @@ body:not(.has) .below{max-width:46rem;width:100%}
     <nav class="tools" aria-label="Tools">
       <h5>Tools</h5>
       <button type="button" data-q="Open calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
-      <button type="button" data-q="Next 7 days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg>Next 7 days</button>
-      <button type="button" data-q="How accurate are you?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg>Track record</button>
+      <button type="button" data-q="Next 7 days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6"/></svg>Next 7 days</button>
+      <button type="button" data-q="How accurate are you?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>Track record</button>
       <button type="button" data-q="Final project" class="hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>Final project &amp; video</button>
-      <button type="button" data-q="Add a data point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add a data point</button>
+      <button type="button" data-q="Add a data point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add a data point</button>
     </nav>
     <div class="recent"><h5>Recent chats</h5><div id="recent"></div></div>
     <div class="grow"></div>
@@ -220,13 +356,20 @@ body:not(.has) .below{max-width:46rem;width:100%}
       <h5>Model</h5>
       <span class="pill" id="status"><i></i><span>Loading&hellip;</span></span>
       <p id="upd"></p>
-      <button class="link" id="about" type="button">About this model</button>
-      <button class="theme" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button>
+      <div class="mrow"><button class="link" id="about" type="button">About</button><button class="theme" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div>
     </div>
   </aside>
   <section class="chat" id="chat">
-    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
-    <div class="hero" id="hero"><h1>What do you want to know about gas prices?</h1><p>Ask about a day or a price, or tap a date on the calendar.</p></div>
+    <div class="tick" id="tick"><b>AAA</b><span class="px" id="tPx"></span><span class="chg" id="tChg"></span><span class="sep"></span><span class="hm">Tomorrow <b id="tTm"></b></span><span class="sep hm"></span><span class="live"><i></i>LIVE</span></div>
+    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" id="about2" style="padding:4px 9px" type="button" aria-label="About Juroom" title="About"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
+    <div class="hero" id="hero"><section class="mkt" id="mkt" hidden aria-label="Gas price market">
+  <header class="mh"><div><div class="sym"><b>AAA</b><span>U.S. regular gasoline</span><span class="live"><i></i>LIVE</span></div>
+  <div class="pxrow"><span class="px" id="mPx"></span><span class="chg" id="mChg"></span></div><div class="asof" id="mAsof"></div></div>
+  <div class="rng" id="mRng" role="group" aria-label="Chart range"><button type="button" data-r="30" class="on">1M</button><button type="button" data-r="90">3M</button><button type="button" data-r="0">All</button></div></header>
+  <div class="cbox"><div class="cleg" id="mLeg"></div><div id="mChart"></div></div>
+  <div class="stats" id="mStats"></div>
+  <div class="strikes"><h5>Tomorrow &middot; will it be above&hellip;</h5><div id="mStrikes"></div></div>
+</section></div>
     <main id="main"><div class="thread" id="thread" role="log" aria-live="polite"></div></main>
     <button class="jump" id="jump" type="button" aria-label="Jump to latest">&darr;</button>
     <div class="comp" id="comp">
@@ -234,7 +377,7 @@ body:not(.has) .below{max-width:46rem;width:100%}
         <input type="text" id="q" placeholder="Ask about a day or a price…" aria-label="Ask the model">
         <button type="submit" id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </form>
-      <div class="below" id="below"><div class="chips" id="starters"></div><button type="button" class="snap" id="snap" data-q="What's the price tomorrow?" hidden></button></div>
+      <div class="below" id="below"><div class="chips" id="starters"></div></div>
       <p class="fine">A forecasting model, not a chatbot: it understands dates and prices. Not financial advice.</p>
     </div>
   </section>
@@ -247,7 +390,7 @@ body:not(.has) .below{max-width:46rem;width:100%}
 <p>It predicts one day at a time. For later days it carries the drift forward with a fade and widens the range at the rate measured on held-out days, so confidence drops the further out you ask.</p>
 <p><b>Your chats</b> are saved in this browser only, not on a server.</p>
 <p><a href="https://github.com/OrvilleRockwellJr/aai6640-team5" target="_blank" rel="noopener">Source code</a></p>
-<form method="dialog" style="all:unset"><div class="acts"><button>Close</button></div></form></dialog>
+<form method="dialog" style="all:unset"><div class="acts"><button type="submit">Close</button></div></form></dialog>
 
 <script>
 (function(){
@@ -264,8 +407,10 @@ var AV='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" st
 function ncdf(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
 function usd(x,d){return "$"+x.toFixed(d==null?3:d)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function dn(s){return Math.round(new Date(s+"T12:00:00").getTime()/864e5)}
-function iso(n){return new Date(n*864e5+12*36e5).toISOString().slice(0,10)}
+/* day numbers count whole UTC days, so dn() and iso() round-trip exactly in every time zone */
+function dn(s){var p=s.split("-");return Math.round(Date.UTC(+p[0],p[1]-1,+p[2])/864e5)}
+function iso(n){return new Date(n*864e5).toISOString().slice(0,10)}
+function cents(x){var c=Math.round(x*1000)/10;return (c>0?"+":"")+c.toFixed(1)}
 function nice(s){var d=new Date(s+"T12:00:00");return DOW[d.getDay()]+", "+MS[d.getMonth()]+" "+d.getDate()}
 function long(s){return new Date(s+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}
 var H,F,FIN,by={},lastD,A,mu,todayN;
@@ -343,7 +488,7 @@ function futureCard(ds){
   var h=dn(ds)-lastD,q=future(h);
   var html='<div class="txt"><p>My forecast for <b>'+nice(ds)+'</b> is <b>'+usd(q.pred)+'</b>.</p></div>';
   html+='<div class="card"><h4>'+esc(long(ds))+'<span class="tag">prediction</span></h4><div class="big">'+usd(q.pred)+'</div>';
-  html+='<div class="sub">'+(q.pred>=A?"+":"")+((q.pred-A)*100).toFixed(1)+'¢ vs. the last published price ('+usd(A)+' on '+nice(F.last_aaa_date)+')</div>';
+  html+='<div class="sub">'+cents(q.pred-A)+'¢ vs. the last published price ('+usd(A)+' on '+nice(F.last_aaa_date)+')</div>';
   html+=bell(q.pred,q.sd,q.lo80,q.hi80,[{v:A,c:"var(--mut)",t:"last "+usd(A,2),dash:1,dy:30},{v:q.pred,c:"var(--acc)",t:"forecast",w:2}]);
   html+='<div class="row"><div><span>Likely range</span><b>'+usd(q.lo80,2)+' – '+usd(q.hi80,2).slice(1)+'</b><small>80% chance. 95%: '+usd(q.lo95,2)+' – '+usd(q.hi95,2).slice(1)+'</small></div>';
   html+='<div><span>Confidence</span><b>'+Math.round(q.within1*100)+'%</b><small>chance it lands within ±1¢</small><div class="meter"><i style="width:'+Math.round(q.within1*100)+'%"></i></div></div>';
@@ -398,8 +543,7 @@ function accuracyCard(){
   return html;
 }
 function finalCard(){
-  var f=FIN,h='<div class="txt"><p>Team 5&rsquo;s final presentation covers who is exposed when a forecast looks more certain than it is. Here it is, with what we measured after the midterm.</p></div>';
-  h+='<div class="card"><h4>Team video<span class="tag">14 min</span></h4><div class="vid"><video controls preload="metadata" poster="'+f.video.url.replace(/[^/]*$/,"poster.jpg")+'" src="'+f.video.url+'"></video></div><div class="acts"><a class="pri" href="'+f.video.page+'">Open video page</a><a href="'+f.video.url+'" download>Download</a></div><p class="note">Ethics &amp; Societal Impact presentation (AAI 6640, Team 5). The link above is a plain web address, so it can be shared instead of emailing the file.</p></div>';
+  var f=FIN,h='<div class="txt"><p>Team 5&rsquo;s final presentation covers who is exposed when a forecast looks more certain than it is. Here is what we measured after the midterm, with the team video at the bottom.</p></div>';
   var best=function(k,lo){var v=f.ablation.filter(function(r){return r[k]!=null}).map(function(r){return r[k]});return lo?Math.min.apply(0,v):Math.max.apply(0,v)};
   var bC=best("crps",1),bN=best("nll",1),bB=best("brier",1);
   h+='<div class="card"><h4>Ablation: does each part earn its place?</h4><div class="tblwrap"><table class="tbl"><thead><tr><th>Model</th><th>CRPS</th><th>NLL</th><th>Brier</th><th>80% cov.</th></tr></thead><tbody>'+f.ablation.map(function(r){
@@ -411,6 +555,7 @@ function finalCard(){
     h+='<div class="nm"><span class="lab">'+esc(b.bin.replace(" (at the money)",""))+'</span><div><div class="tr"><i class="k-m" style="width:'+w(b.model)+'%"></i></div><div class="tr" style="margin-top:4px"><i class="k-p" style="width:'+w(b.persistence)+'%"></i></div><div class="tr" style="margin-top:4px"><i class="k-k" style="width:'+w(b.market)+'%"></i></div></div><b>'+w(b.model)+'%</b></div>'});
   h+='<p class="note">Overall: Juroom <b>'+Math.round(f.overall.model*100)+'%</b>, same-as-yesterday '+Math.round(f.overall.persistence*100)+'%, Kalshi '+Math.round(f.overall.market*100)+'%. The weak spot is the closest strikes and big one-day jumps (for example Sep 9, when gas rose more than 7 cents and the model expected under half a cent).</p></div>';
   h+='<div class="card"><h4>Test discipline'+(f.holdout.frozen?'':'<span class="badge">final test not yet scored</span>')+'</h4><p class="sub" style="margin:6px 0 0">After the midterm, the professor pointed out that the Aug 20 &ndash; Oct 19 window had been checked too many times to count as a fair test. We set aside <b>'+esc(f.holdout.window)+'</b> as a locked final test: every read of it is logged, and the model for it is trained only through June 30. The numbers above come from the earlier window, so treat them as development results.</p><div class="acts"><a href="'+REPO+'" target="_blank" rel="noopener">Code &amp; notebooks</a><a href="'+REPO+'/tree/main/results" target="_blank" rel="noopener">Results files</a></div></div>';
+  h+='<div class="card"><h4>Team video<span class="tag">14 min</span></h4><div class="vid"><video controls preload="metadata" poster="'+f.video.url.replace(/[^/]*$/,"poster.jpg")+'" src="'+f.video.url+'"></video></div><div class="acts"><a class="pri" href="'+f.video.page+'">Open video page</a><a href="'+f.video.url+'" download>Download</a></div><p class="note">Ethics &amp; Societal Impact presentation (AAI 6640, Team 5). The link above is a plain web address, so it can be shared instead of emailing the file.</p></div>';
   return h;
 }
 function addCard(){
@@ -440,7 +585,7 @@ function calendar(host){
       if(!past&&!fut){el=document.createElement("div");el.className="d none";el.innerHTML='<span class="n">'+i+'</span>';g.appendChild(el);continue}
       el=document.createElement("button");el.type="button";
       if(past){var e=Math.abs(errC(r));el.className="d "+(e<=1?"g":e<=2?"m":"b");el.innerHTML='<span class="n">'+i+'</span><span class="e">'+e.toFixed(1)+'¢</span>'}
-      else{var q=future(h);el.className="d f";el.innerHTML='<span class="n">'+i+'</span><span class="e">'+q.pred.toFixed(2)+'</span>'}
+      else{var q=future(h);el.className="d f";el.innerHTML='<span class="n">'+i+'</span><span class="e">'+usd(q.pred,2)+'</span>'}
       if(dn(ds)===todayN)el.className+=" today";
       el.title=past?nice(ds)+": off by "+Math.abs(errC(r)).toFixed(1)+"¢":nice(ds)+": predicted "+usd(future(h).pred,2);el.setAttribute("aria-label",el.title);
       el.onclick=(function(d){return function(){ask("Show me "+nice(d))}})(ds);
@@ -497,6 +642,67 @@ function answer(raw){
   botMsg(futureCard(ds),["Next 7 days","Open calendar","Will it be above "+usd(Math.round(future(h).pred*20)/20,2)+"?"]);
 }
 
+
+/* ---------- market panel (home) + ticker ---------- */
+var RANGE=30,CH_DAYS=[];
+function sgn(v,d){return (v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d)}
+function market(q1){
+  CH_DAYS=H.days.filter(function(r){return r.actual!=null});
+  var lr=CH_DAYS[CH_DAYS.length-1],dc=(A-lr.prev)*100,pc=(A/lr.prev-1)*100,cls=Math.abs(dc)<0.05?"fl":dc>0?"up":"dn";
+  var chg=(dc>0?"▲ ":dc<0?"▼ ":"")+sgn(dc,1)+"¢ ("+sgn(pc,2)+"%)";
+  $("mPx").textContent=usd(A,3);$("tPx").textContent=usd(A,3);
+  [$("mChg"),$("tChg")].forEach(function(e){e.textContent=chg;e.className="chg "+cls});
+  $("mAsof").textContent="Last published "+nice(F.last_aaa_date)+" · forecast for "+nice(iso(lastD+1))+" is locked before the price posts";
+  $("tTm").textContent=usd(q1.pred,3);
+  var last30=CH_DAYS.slice(-30),hit=last30.filter(function(r){return Math.abs(errC(r))<=1}).length;
+  $("mStats").innerHTML=[["Tomorrow",usd(q1.pred,3)],["80% range",usd(q1.lo80,2)+"–"+usd(q1.hi80,2).slice(1)],["Within ±1¢",Math.round(q1.within1*100)+"%"],["Last 30 days",Math.round(100*hit/last30.length)+"% hit"]].map(function(x){return "<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>"}).join("");
+  var c=Math.round(q1.pred*200)/200,rows="";
+  for(var i=-2;i<=2;i++){var k=Math.round((c+i*0.005)*1000)/1000,p=1-ncdf((k-q1.pred)/q1.sd),y=Math.max(1,Math.min(99,Math.round(p*100)));
+    var qq="Will it be above "+usd(k,3)+" tomorrow?";
+    rows+='<div class="srow"><span class="k">Above '+usd(k,3)+'<small>'+cents(k-q1.pred)+'¢ vs forecast</small></span><span class="pr"><i style="width:'+y+'%"></i></span><button type="button" class="y" data-q="'+esc(qq)+'">Yes '+y+'¢</button><button type="button" class="n" data-q="'+esc(qq)+'">No '+(100-y)+'¢</button></div>'}
+  $("mStrikes").innerHTML=rows;wire($("mStrikes"));
+  $("mkt").hidden=false;
+  [].forEach.call($("mRng").querySelectorAll("button"),function(b){b.onclick=function(){RANGE=+b.getAttribute("data-r");[].forEach.call($("mRng").querySelectorAll("button"),function(x){x.classList.toggle("on",x===b)});drawChart()}});
+  drawChart();
+  if(window.ResizeObserver)new ResizeObserver(function(){drawChart()}).observe($("mChart"));
+}
+function drawChart(){
+  var host=$("mChart");if(!host||!CH_DAYS.length)return;
+  var W=host.clientWidth;if(W<80)return;
+  var Ht=Math.max(180,Math.min(250,Math.round(W*.32))),L=4,R=52,T=8,B=20;
+  var P=RANGE?CH_DAYS.slice(-RANGE):CH_DAYS,FC=[],h;
+  for(h=1;h<=7;h++){var q=future(h);FC.push({n:lastD+h,pred:q.pred,lo:q.lo80,hi:q.hi80})}
+  var x0=dn(P[0].date),x1=lastD+7,vals=[],mn,mx,pad;
+  P.forEach(function(r){vals.push(r.actual)});FC.forEach(function(f){vals.push(f.lo,f.hi)});
+  mn=Math.min.apply(null,vals);mx=Math.max.apply(null,vals);pad=(mx-mn)*.08||.02;mn-=pad;mx+=pad;
+  var IW=W-L-R,SP=.76;function X(n){return n<=lastD?L+(n-x0)/(lastD-x0)*SP*IW:L+SP*IW+(n-lastD)/7*(1-SP)*IW}function Y(v){return T+(1-(v-mn)/(mx-mn))*(Ht-T-B)}
+  var s='<svg viewBox="0 0 '+W+' '+Ht+'" height="'+Ht+'" role="img" aria-label="Gas price history with the next 7 days forecast">',i;
+  for(i=0;i<=4;i++){var v=mn+(mx-mn)*i/4,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--line)" stroke-dasharray="2 4"/>'+(Math.abs(y-Y(A))>14?'<text x="'+(W-R+8)+'" y="'+(y+3.5)+'">'+usd(v,2)+'</text>':'')}
+  var span=lastD-x0,nt=W<520?2:4,step=Math.max(1,Math.round(span/nt));
+  for(i=0;i<=nt;i++){var n=x0+i*step;if(n>lastD)break;var dd=new Date(n*864e5+12*36e5);s+='<text x="'+X(n)+'" y="'+(Ht-5)+'" text-anchor="'+(i===0?"start":"middle")+'">'+MS[dd.getUTCMonth()]+" "+dd.getUTCDate()+'</text>'}
+  var ap="",k;P.forEach(function(r,j){ap+=(j?"L":"M")+X(dn(r.date)).toFixed(1)+","+Y(r.actual).toFixed(1)+" "});
+  var band="M"+X(lastD)+","+Y(A);FC.forEach(function(f){band+="L"+X(f.n).toFixed(1)+","+Y(f.hi).toFixed(1)});for(k=FC.length-1;k>=0;k--)band+="L"+X(FC[k].n).toFixed(1)+","+Y(FC[k].lo).toFixed(1);band+="Z";
+  var fp="M"+X(lastD)+","+Y(A);FC.forEach(function(f){fp+="L"+X(f.n).toFixed(1)+","+Y(f.pred).toFixed(1)});
+  s+='<line x1="'+X(lastD)+'" x2="'+X(lastD)+'" y1="'+T+'" y2="'+(Ht-B)+'" style="stroke:var(--line2)" stroke-dasharray="3 3"/>';
+  s+='<path d="'+band+'" style="fill:var(--acc)" opacity=".16"/><path d="'+ap+'" fill="none" style="stroke:var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><path d="'+fp+'" fill="none" style="stroke:var(--acc)" stroke-width="1.8" stroke-dasharray="4 3"/>';
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(A)+'" y2="'+Y(A)+'" style="stroke:var(--acc)" stroke-width=".8" stroke-dasharray="1 3" opacity=".8"/><rect x="'+(W-R+2)+'" y="'+(Y(A)-9)+'" width="'+(R-4)+'" height="18" rx="4" style="fill:var(--acc)"/><text x="'+(W-R+2+(R-4)/2)+'" y="'+(Y(A)+3.5)+'" text-anchor="middle" style="fill:#fff;font-weight:600">'+usd(A,2)+'</text>';
+  s+='<g id="xh" style="display:none"><line id="xhl" y1="'+T+'" y2="'+(Ht-B)+'" style="stroke:var(--faint)" stroke-dasharray="3 3"/><circle id="xhc" r="3.5" style="fill:var(--bg);stroke:var(--ink)" stroke-width="1.6"/></g><rect id="hit" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(Ht-T-B)+'" fill="transparent" style="cursor:crosshair"/></svg>';
+  host.innerHTML=s;
+  var leg=$("mLeg"),def='<span><i style="background:var(--ink)"></i>Actual</span><span><i style="background:var(--acc)"></i>Forecast</span><span>Shaded = 80% range</span>';leg.innerHTML=def;
+  var hit=$("hit"),xh=$("xh"),hovN=null;
+  function at(e){var r=host.getBoundingClientRect(),px=e.clientX-r.left;var f=(px-L)/IW,n=f<=SP?Math.round(x0+f/SP*(lastD-x0)):lastD+Math.round((f-SP)/(1-SP)*7);return Math.max(x0,Math.min(x1,n))}
+  function show(n){
+    var date=iso(n),r=by[date],py,t;hovN=n;
+    if(n<=lastD&&r&&r.actual!=null){py=Y(r.actual);t="<b>"+nice(date)+"</b><span>Actual <b>"+usd(r.actual)+"</b></span><span>Forecast <b>"+usd(r.pred)+"</b></span><span>Off <b>"+Math.abs(errC(r)).toFixed(1)+"¢</b></span>"}
+    else if(n>lastD){var f=FC[n-lastD-1];py=Y(f.pred);t="<b>"+nice(date)+"</b><span>Forecast <b>"+usd(f.pred)+"</b></span><span>80% <b>"+usd(f.lo,2)+"–"+usd(f.hi,2).slice(1)+"</b></span>"}
+    else{xh.style.display="none";leg.innerHTML=def;return}
+    xh.style.display="";$("xhl").setAttribute("x1",X(n));$("xhl").setAttribute("x2",X(n));$("xhc").setAttribute("cx",X(n));$("xhc").setAttribute("cy",py);leg.innerHTML=t;
+  }
+  hit.addEventListener("pointermove",function(e){show(at(e))});
+  hit.addEventListener("pointerleave",function(){xh.style.display="none";leg.innerHTML=def;hovN=null});
+  hit.addEventListener("click",function(e){var n=at(e);if(n<=lastD&&by[iso(n)]&&by[iso(n)].actual!=null||n>lastD)ask("Show me "+nice(iso(n)))});
+}
+
 /* ---------- start ---------- */
 function start(){
   var d=new Date();todayN=dn(d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2));
@@ -505,17 +711,13 @@ function start(){
   var stale=todayN-lastD>2;
   $("status").className="pill"+(stale?" stale":"");
   $("status").lastChild.textContent=stale?"Data through "+nice(F.last_aaa_date):"Live · data through "+nice(F.last_aaa_date);
-  var up=(H.meta&&H.meta.updated_utc)||F.generated_utc;$("upd").textContent="Refreshed "+up+" UTC. Trained through "+F.trained_through+".";
-  $("about").onclick=function(){$("dlg").showModal()};
+  var up=(H.meta&&H.meta.updated_utc)||F.generated_utc;$("upd").textContent="Refreshed "+up+" UTC. Trained through "+F.trained_through+".";$("status").title=$("upd").textContent;
+  $("about").onclick=$("about2").onclick=function(){$("dlg").showModal();$("dlg").scrollTop=0};
+$("dlg").addEventListener("click",function(e){if(e.target!==this)return;var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close()});
   var q1=future(1);
+  market(q1);
   var starters=["What\u2019s the price tomorrow?","Next 7 days","Will it be above "+usd(Math.round(future(1).pred*20)/20,2)+" tomorrow?","How accurate are you?","Final project"];
   $("starters").innerHTML=starters.map(function(c){return '<button type="button" class="chip" data-q="'+esc(c)+'">'+esc(c)+'</button>'}).join("");
-  (function(){var q=future(1),el=$("snap"),dd=iso(lastD+1),ch=(q.pred-A)*100,lo=A-0.0,mn=q.lo95,mx=q.hi95,pc=function(v){return Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100))};
-    el.innerHTML='<div class="lab"><span>Tomorrow &middot; '+nice(dd)+'</span><em>Ask for details &rarr;</em></div>'+
-    '<div><div class="big">'+usd(q.pred)+'</div><div class="chg">'+(ch>=0?"+":"")+ch.toFixed(1)+'¢ vs. '+usd(A)+' on '+nice(F.last_aaa_date)+'</div></div>'+
-    '<div class="st"><div><span>Within ±1¢</span><b>'+Math.round(q.within1*100)+'%</b></div><div><span>Chance higher</span><b>'+Math.round(q.pUp*100)+'%</b></div><div><span>80% range</span><b>'+usd(q.lo80,2)+'&ndash;'+usd(q.hi80,2).slice(1)+'</b></div></div>'+
-    '<div class="rg" aria-hidden="true"><div class="bar"><i style="left:'+pc(q.lo80)+'%;width:'+(pc(q.hi80)-pc(q.lo80))+'%"></i><u style="left:calc('+pc(q.pred)+'% - 1px)"></u></div><small><span>'+usd(mn,2)+'</span><span>95% range</span><span>'+usd(mx,2)+'</span></small></div>';
-    el.hidden=false;el.setAttribute("aria-label","Tomorrow's forecast "+usd(q.pred)+". Open for details.");})();
   wire(document.body);
   calendar($("sidecal"));
   loadCh();renderRecent();
