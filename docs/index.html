@@ -296,6 +296,11 @@ button.d:hover{box-shadow:0 0 0 1.5px var(--acc)}
 .topbar{border-bottom:1px solid var(--line);background:var(--bg)}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
 dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
+#dlg{width:min(34rem,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;padding:22px 22px 0;overscroll-behavior:contain}
+#dlg .acts{position:sticky;bottom:0;margin:16px -22px 0;padding:12px 22px 16px;background:var(--panel);border-top:1px solid var(--line);justify-content:flex-end}
+#dlg .acts button{width:auto;height:auto;display:inline-block;padding:8px 18px;color:var(--ink);background:transparent}
+#dlg .acts button:hover{background:var(--hov2)}
+@media (max-width:560px){#dlg{padding:18px 16px 0;font-size:14.5px}#dlg .acts{margin:14px -16px 0;padding:10px 16px 14px}}
 .jump{box-shadow:none;border:1px solid var(--line2)}
 
 @media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}.cpanel{display:none}}
@@ -350,7 +355,7 @@ dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
   </aside>
   <section class="chat" id="chat">
     <div class="tick" id="tick"><b>AAA</b><span class="px" id="tPx"></span><span class="chg" id="tChg"></span><span class="sep"></span><span class="hm">Tomorrow <b id="tTm"></b></span><span class="sep hm"></span><span class="live"><i></i>LIVE</span></div>
-    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
+    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" id="about2" style="padding:4px 9px" type="button" aria-label="About Juroom" title="About"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
     <div class="hero" id="hero"><section class="mkt" id="mkt" hidden aria-label="Gas price market">
   <header class="mh"><div><div class="sym"><b>AAA</b><span>U.S. regular gasoline</span><span class="live"><i></i>LIVE</span></div>
   <div class="pxrow"><span class="px" id="mPx"></span><span class="chg" id="mChg"></span></div><div class="asof" id="mAsof"></div></div>
@@ -379,7 +384,7 @@ dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
 <p>It predicts one day at a time. For later days it carries the drift forward with a fade and widens the range at the rate measured on held-out days, so confidence drops the further out you ask.</p>
 <p><b>Your chats</b> are saved in this browser only, not on a server.</p>
 <p><a href="https://github.com/OrvilleRockwellJr/aai6640-team5" target="_blank" rel="noopener">Source code</a></p>
-<form method="dialog" style="all:unset"><div class="acts"><button>Close</button></div></form></dialog>
+<form method="dialog" style="all:unset"><div class="acts"><button type="submit">Close</button></div></form></dialog>
 
 <script>
 (function(){
@@ -396,8 +401,10 @@ var AV='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" st
 function ncdf(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
 function usd(x,d){return "$"+x.toFixed(d==null?3:d)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function dn(s){return Math.round(new Date(s+"T12:00:00").getTime()/864e5)}
-function iso(n){return new Date(n*864e5+12*36e5).toISOString().slice(0,10)}
+/* day numbers count whole UTC days, so dn() and iso() round-trip exactly in every time zone */
+function dn(s){var p=s.split("-");return Math.round(Date.UTC(+p[0],p[1]-1,+p[2])/864e5)}
+function iso(n){return new Date(n*864e5).toISOString().slice(0,10)}
+function cents(x){var c=Math.round(x*1000)/10;return (c>0?"+":"")+c.toFixed(1)}
 function nice(s){var d=new Date(s+"T12:00:00");return DOW[d.getDay()]+", "+MS[d.getMonth()]+" "+d.getDate()}
 function long(s){return new Date(s+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}
 var H,F,FIN,by={},lastD,A,mu,todayN;
@@ -475,7 +482,7 @@ function futureCard(ds){
   var h=dn(ds)-lastD,q=future(h);
   var html='<div class="txt"><p>My forecast for <b>'+nice(ds)+'</b> is <b>'+usd(q.pred)+'</b>.</p></div>';
   html+='<div class="card"><h4>'+esc(long(ds))+'<span class="tag">prediction</span></h4><div class="big">'+usd(q.pred)+'</div>';
-  html+='<div class="sub">'+(q.pred>=A?"+":"")+((q.pred-A)*100).toFixed(1)+'¢ vs. the last published price ('+usd(A)+' on '+nice(F.last_aaa_date)+')</div>';
+  html+='<div class="sub">'+cents(q.pred-A)+'¢ vs. the last published price ('+usd(A)+' on '+nice(F.last_aaa_date)+')</div>';
   html+=bell(q.pred,q.sd,q.lo80,q.hi80,[{v:A,c:"var(--mut)",t:"last "+usd(A,2),dash:1,dy:30},{v:q.pred,c:"var(--acc)",t:"forecast",w:2}]);
   html+='<div class="row"><div><span>Likely range</span><b>'+usd(q.lo80,2)+' – '+usd(q.hi80,2).slice(1)+'</b><small>80% chance. 95%: '+usd(q.lo95,2)+' – '+usd(q.hi95,2).slice(1)+'</small></div>';
   html+='<div><span>Confidence</span><b>'+Math.round(q.within1*100)+'%</b><small>chance it lands within ±1¢</small><div class="meter"><i style="width:'+Math.round(q.within1*100)+'%"></i></div></div>';
@@ -645,7 +652,7 @@ function market(q1){
   var c=Math.round(q1.pred*200)/200,rows="";
   for(var i=-2;i<=2;i++){var k=Math.round((c+i*0.005)*1000)/1000,p=1-ncdf((k-q1.pred)/q1.sd),y=Math.max(1,Math.min(99,Math.round(p*100)));
     var qq="Will it be above "+usd(k,3)+" tomorrow?";
-    rows+='<div class="srow"><span class="k">Above '+usd(k,3)+'<small>'+(k>q1.pred?"+":"")+((k-q1.pred)*100).toFixed(1)+'¢ vs forecast</small></span><span class="pr"><i style="width:'+y+'%"></i></span><button type="button" class="y" data-q="'+esc(qq)+'">Yes '+y+'¢</button><button type="button" class="n" data-q="'+esc(qq)+'">No '+(100-y)+'¢</button></div>'}
+    rows+='<div class="srow"><span class="k">Above '+usd(k,3)+'<small>'+cents(k-q1.pred)+'¢ vs forecast</small></span><span class="pr"><i style="width:'+y+'%"></i></span><button type="button" class="y" data-q="'+esc(qq)+'">Yes '+y+'¢</button><button type="button" class="n" data-q="'+esc(qq)+'">No '+(100-y)+'¢</button></div>'}
   $("mStrikes").innerHTML=rows;wire($("mStrikes"));
   $("mkt").hidden=false;
   [].forEach.call($("mRng").querySelectorAll("button"),function(b){b.onclick=function(){RANGE=+b.getAttribute("data-r");[].forEach.call($("mRng").querySelectorAll("button"),function(x){x.classList.toggle("on",x===b)});drawChart()}});
@@ -698,7 +705,8 @@ function start(){
   $("status").className="pill"+(stale?" stale":"");
   $("status").lastChild.textContent=stale?"Data through "+nice(F.last_aaa_date):"Live · data through "+nice(F.last_aaa_date);
   var up=(H.meta&&H.meta.updated_utc)||F.generated_utc;$("upd").textContent="Refreshed "+up+" UTC. Trained through "+F.trained_through+".";$("status").title=$("upd").textContent;
-  $("about").onclick=function(){$("dlg").showModal()};
+  $("about").onclick=$("about2").onclick=function(){$("dlg").showModal();$("dlg").scrollTop=0};
+$("dlg").addEventListener("click",function(e){if(e.target!==this)return;var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close()});
   var q1=future(1);
   market(q1);
   var starters=["What\u2019s the price tomorrow?","Next 7 days","Will it be above "+usd(Math.round(future(1).pred*20)/20,2)+" tomorrow?","How accurate are you?","Final project"];
