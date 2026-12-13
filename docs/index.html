@@ -355,7 +355,7 @@ dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
   </aside>
   <section class="chat" id="chat">
     <div class="tick" id="tick"><b>AAA</b><span class="px" id="tPx"></span><span class="chg" id="tChg"></span><span class="sep"></span><span class="hm">Tomorrow <b id="tTm"></b></span><span class="sep hm"></span><span class="live"><i></i>LIVE</span></div>
-    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
+    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" id="about2" style="padding:4px 9px" type="button" aria-label="About Juroom" title="About"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
     <div class="hero" id="hero"><section class="mkt" id="mkt" hidden aria-label="Gas price market">
   <header class="mh"><div><div class="sym"><b>AAA</b><span>U.S. regular gasoline</span><span class="live"><i></i>LIVE</span></div>
   <div class="pxrow"><span class="px" id="mPx"></span><span class="chg" id="mChg"></span></div><div class="asof" id="mAsof"></div></div>
@@ -705,7 +705,7 @@ function start(){
   $("status").className="pill"+(stale?" stale":"");
   $("status").lastChild.textContent=stale?"Data through "+nice(F.last_aaa_date):"Live · data through "+nice(F.last_aaa_date);
   var up=(H.meta&&H.meta.updated_utc)||F.generated_utc;$("upd").textContent="Refreshed "+up+" UTC. Trained through "+F.trained_through+".";$("status").title=$("upd").textContent;
-  $("about").onclick=function(){$("dlg").showModal();$("dlg").scrollTop=0};
+  $("about").onclick=$("about2").onclick=function(){$("dlg").showModal();$("dlg").scrollTop=0};
 $("dlg").addEventListener("click",function(e){if(e.target!==this)return;var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close()});
   var q1=future(1);
   market(q1);
