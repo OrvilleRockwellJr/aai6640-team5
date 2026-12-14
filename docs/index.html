@@ -172,6 +172,9 @@ button,.chip,.ibtn{touch-action:manipulation}
 .topbar>div:last-child{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.topbar .theme .tl{display:none}.topbar .theme{padding:7px 9px!important}.topbar .ibtn{padding:7px 10px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 @media (max-width:560px){.nm{grid-template-columns:5.6rem 1fr 3rem}.tbl{font-size:12.5px}.tbl td,.tbl th{padding:6px 5px}}
+.demo{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 12px;padding:9px 12px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+.demo:hover{filter:brightness(1.08)}
+.demo-m{text-decoration:none;display:inline-block}
 </style>
 <style id="v28">
 /* ===== v28: market-terminal x Claude. Flat, hairline, mono numerals. Same palette. ===== */
@@ -336,6 +339,7 @@ dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
   <aside class="side">
     <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div>
     <button class="newchat" id="newchat" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+    <a class="demo" href="demo.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Demo</a>
     <nav class="tools" aria-label="Tools">
       <h5>Tools</h5>
       <button type="button" data-q="Open calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
@@ -355,7 +359,7 @@ dialog p{color:var(--mut)}dialog p b,dialog p em{color:var(--ink)}
   </aside>
   <section class="chat" id="chat">
     <div class="tick" id="tick"><b>AAA</b><span class="px" id="tPx"></span><span class="chg" id="tChg"></span><span class="sep"></span><span class="hm">Tomorrow <b id="tTm"></b></span><span class="sep hm"></span><span class="live"><i></i>LIVE</span></div>
-    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" id="about2" style="padding:4px 9px" type="button" aria-label="About Juroom" title="About"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
+    <div class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/></svg></span>Juroom</div><div><button class="ibtn" data-q="Open calendar" type="button">Calendar</button> <a class="ibtn demo-m" href="demo.html">Demo</a> <button class="ibtn" data-q="Final project" type="button">Project</button> <button class="ibtn" id="newchat2" type="button">New</button> <button class="theme" id="about2" style="padding:4px 9px" type="button" aria-label="About Juroom" title="About"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button> <button class="theme" style="padding:4px 9px" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch theme"><span class="ti"></span><span class="tl">Light mode</span></button></div></div>
     <div class="hero" id="hero"><section class="mkt" id="mkt" hidden aria-label="Gas price market">
   <header class="mh"><div><div class="sym"><b>AAA</b><span>U.S. regular gasoline</span><span class="live"><i></i>LIVE</span></div>
   <div class="pxrow"><span class="px" id="mPx"></span><span class="chg" id="mChg"></span></div><div class="asof" id="mAsof"></div></div>
