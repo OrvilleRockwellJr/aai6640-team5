@@ -1,138 +1,134 @@
 {
- "generated_utc": "2026-12-16 21:26",
+ "generated_utc": "2026-12-17 18:06",
  "model": "GARCH-LSTM-t (3-seed ensembles: weekly EIA retail model feeding a daily AAA model)",
- "target_date": "2026-12-17",
- "last_aaa_date": "2026-12-16",
- "last_aaa": 3.3967,
+ "target_date": "2026-12-18",
+ "last_aaa_date": "2026-12-17",
+ "last_aaa": 3.3662,
  "trained_through": "2026-11-03",
- "wholesale_stale_days": 0,
- "forecast": 3.391648861928877,
- "change_cents": -0.5051138071122896,
+ "wholesale_stale_days": 1,
+ "forecast": 3.3508030012103567,
+ "change_cents": -1.5396998789643401,
  "interval80": [
-  3.384527939793098,
-  3.3987847662225725
+  3.3364733920485468,
+  3.3651941537068804
  ],
  "interval95": [
-  3.3782386935106037,
-  3.40511226300278
+  3.326468358307119,
+  3.3753156631961296
  ],
- "prob_up": 0.16685028170532934,
- "prob_down": 0.8331497182946707,
- "within_half_cent": 0.6623804028680593,
+ "prob_up": 0.08723744393819577,
+ "prob_down": 0.9127625560618042,
+ "within_half_cent": 0.36612113703302873,
  "dist": {
-  "mu_pct": -0.14881789684295654,
-  "scale_pct": 0.13198155164718628,
-  "df": 3.3514792919158936
+  "mu_pct": -0.45844927430152893,
+  "scale_pct": 0.29744502902030945,
+  "df": 5.964166164398193
  },
  "ladder": [
   {
+   "strike": 3.325,
+   "model_p": 0.9795,
+   "market_last": 0.99,
+   "volume": 3.0
+  },
+  {
+   "strike": 3.33,
+   "model_p": 0.9593,
+   "market_last": 0.99,
+   "volume": 3.0
+  },
+  {
+   "strike": 3.335,
+   "model_p": 0.9183,
+   "market_last": 0.99,
+   "volume": 3.0
+  },
+  {
    "strike": 3.34,
-   "model_p": 0.9996,
+   "model_p": 0.8402,
    "market_last": 0.0,
    "volume": 0.0
   },
   {
    "strike": 3.345,
-   "model_p": 0.9994,
-   "market_last": 0.0,
-   "volume": 0.0
+   "model_p": 0.7093,
+   "market_last": 0.98,
+   "volume": 454.81
   },
   {
    "strike": 3.35,
-   "model_p": 0.9992,
+   "model_p": 0.5308,
    "market_last": 0.99,
-   "volume": 162.24
+   "volume": 10406.95
   },
   {
    "strike": 3.355,
-   "model_p": 0.9988,
-   "market_last": 0.99,
-   "volume": 14911.3
+   "model_p": 0.3443,
+   "market_last": 0.98,
+   "volume": 41704.03
   },
   {
    "strike": 3.36,
-   "model_p": 0.998,
-   "market_last": 0.98,
-   "volume": 48203.47
+   "model_p": 0.1963,
+   "market_last": 0.71,
+   "volume": 28985.83
   },
   {
    "strike": 3.365,
-   "model_p": 0.9966,
-   "market_last": 0.29,
-   "volume": 63399.5
+   "model_p": 0.1027,
+   "market_last": 0.22,
+   "volume": 30965.59
   },
   {
    "strike": 3.37,
-   "model_p": 0.9936,
+   "model_p": 0.0517,
    "market_last": 0.02,
-   "volume": 35237.66
+   "volume": 24459.37
   },
   {
    "strike": 3.375,
-   "model_p": 0.9861,
-   "market_last": 0.01,
-   "volume": 8434.62
+   "model_p": 0.0261,
+   "market_last": 0.02,
+   "volume": 12457.77
   },
   {
    "strike": 3.38,
-   "model_p": 0.9643,
-   "market_last": 0.01,
-   "volume": 8582.07
+   "model_p": 0.0135,
+   "market_last": 0.02,
+   "volume": 5008.97
   },
   {
    "strike": 3.385,
-   "model_p": 0.8878,
+   "model_p": 0.0072,
    "market_last": 0.01,
-   "volume": 2200.51
+   "volume": 2.0
   },
   {
    "strike": 3.39,
-   "model_p": 0.6327,
+   "model_p": 0.004,
    "market_last": 0.0,
    "volume": 0.0
   },
   {
    "strike": 3.395,
-   "model_p": 0.2517,
-   "market_last": 0.01,
-   "volume": 104.51
+   "model_p": 0.0023,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.4,
-   "model_p": 0.0748,
+   "model_p": 0.0014,
    "market_last": 0.0,
    "volume": 0.0
   },
   {
    "strike": 3.405,
-   "model_p": 0.0255,
-   "market_last": 0.0,
-   "volume": 0.0
-  },
-  {
-   "strike": 3.41,
-   "model_p": 0.0107,
-   "market_last": 0.0,
-   "volume": 0.0
-  },
-  {
-   "strike": 3.415,
-   "model_p": 0.0052,
-   "market_last": 0.0,
-   "volume": 0.0
-  },
-  {
-   "strike": 3.42,
-   "model_p": 0.0029,
+   "model_p": 0.0009,
    "market_last": 0.0,
    "volume": 0.0
   }
  ],
  "history": [
-  {
-   "date": "2026-09-18",
-   "aaa": 4.4687
-  },
   {
    "date": "2026-09-19",
    "aaa": 4.4759
@@ -488,6 +484,10 @@
   {
    "date": "2026-12-16",
    "aaa": 3.3967
+  },
+  {
+   "date": "2026-12-17",
+   "aaa": 3.3662
   }
  ],
  "scorecard": {
