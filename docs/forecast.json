@@ -1,138 +1,134 @@
 {
- "generated_utc": "2026-12-25 19:03",
+ "generated_utc": "2026-12-26 17:52",
  "model": "GARCH-LSTM-t (3-seed ensembles: weekly EIA retail model feeding a daily AAA model)",
- "target_date": "2026-12-26",
- "last_aaa_date": "2026-12-25",
- "last_aaa": 3.3492,
+ "target_date": "2026-12-27",
+ "last_aaa_date": "2026-12-26",
+ "last_aaa": 3.3508,
  "trained_through": "2026-11-03",
- "wholesale_stale_days": 2,
- "forecast": 3.3440051132592794,
- "change_cents": -0.5194886740720772,
+ "wholesale_stale_days": 3,
+ "forecast": 3.3524951922279236,
+ "change_cents": 0.1695192227923581,
  "interval80": [
-  3.338993773008202,
-  3.349023974797552
+  3.344905014710276,
+  3.360102593192723
  ],
  "interval95": [
-  3.334989280731459,
-  3.3530453192495986
+  3.3378558741165287,
+  3.3671987161177723
  ],
- "prob_up": 0.09381638129044256,
- "prob_down": 0.9061836187095574,
- "within_half_cent": 0.7988997173606563,
+ "prob_up": 0.6300127755970925,
+ "prob_down": 0.36998722440290754,
+ "within_half_cent": 0.6390010795188663,
  "dist": {
-  "mu_pct": -0.15522870421409607,
-  "scale_pct": 0.09837723523378372,
-  "df": 4.12216854095459
+  "mu_pct": 0.05057787895202637,
+  "scale_pct": 0.13921277225017548,
+  "df": 3.0668270587921143
  },
  "ladder": [
   {
    "strike": 3.31,
-   "model_p": 0.9998,
-   "market_last": 0.99,
-   "volume": 1.0
+   "model_p": 0.9987,
+   "market_last": 0.0,
+   "volume": 0.0
   },
   {
    "strike": 3.315,
-   "model_p": 0.9996,
+   "model_p": 0.9982,
    "market_last": 0.99,
-   "volume": 1.01
+   "volume": 0.01
   },
   {
    "strike": 3.32,
-   "model_p": 0.9992,
-   "market_last": 0.99,
-   "volume": 1.0
+   "model_p": 0.9972,
+   "market_last": 0.98,
+   "volume": 0.01
   },
   {
    "strike": 3.325,
-   "model_p": 0.998,
+   "model_p": 0.9955,
    "market_last": 0.99,
    "volume": 1.01
   },
   {
    "strike": 3.33,
-   "model_p": 0.9939,
-   "market_last": 0.99,
-   "volume": 1.0
+   "model_p": 0.992,
+   "market_last": 0.92,
+   "volume": 28940.56
   },
   {
    "strike": 3.335,
-   "model_p": 0.9749,
-   "market_last": 0.99,
-   "volume": 15613.32
+   "model_p": 0.9842,
+   "market_last": 0.71,
+   "volume": 13840.48
   },
   {
    "strike": 3.34,
-   "model_p": 0.8559,
-   "market_last": 0.98,
-   "volume": 16305.51
+   "model_p": 0.9634,
+   "market_last": 0.18,
+   "volume": 28574.25
   },
   {
    "strike": 3.345,
-   "model_p": 0.3885,
-   "market_last": 0.97,
-   "volume": 25603.64
+   "model_p": 0.8979,
+   "market_last": 0.02,
+   "volume": 88019.91
   },
   {
    "strike": 3.35,
-   "model_p": 0.0703,
-   "market_last": 0.51,
-   "volume": 34866.51
+   "model_p": 0.6854,
+   "market_last": 0.02,
+   "volume": 20714.91
   },
   {
    "strike": 3.355,
-   "model_p": 0.0138,
-   "market_last": 0.06,
-   "volume": 29873.25
+   "model_p": 0.314,
+   "market_last": 0.02,
+   "volume": 171.56
   },
   {
    "strike": 3.36,
-   "model_p": 0.0039,
+   "model_p": 0.1023,
    "market_last": 0.01,
-   "volume": 3889.79
+   "volume": 1080.02
   },
   {
    "strike": 3.365,
-   "model_p": 0.0014,
+   "model_p": 0.0368,
    "market_last": 0.0,
    "volume": 0.0
   },
   {
    "strike": 3.37,
-   "model_p": 0.0006,
+   "model_p": 0.016,
    "market_last": 0.0,
    "volume": 0.0
   },
   {
    "strike": 3.375,
-   "model_p": 0.0003,
+   "model_p": 0.0082,
    "market_last": 0.0,
    "volume": 0.0
   },
   {
    "strike": 3.38,
-   "model_p": 0.0002,
+   "model_p": 0.0046,
    "market_last": 0.0,
    "volume": 0.0
   },
   {
    "strike": 3.385,
-   "model_p": 0.0001,
-   "market_last": 0.0,
-   "volume": 0.0
+   "model_p": 0.0029,
+   "market_last": 0.02,
+   "volume": 0.02
   },
   {
    "strike": 3.39,
-   "model_p": 0.0001,
-   "market_last": 0.0,
-   "volume": 0.0
+   "model_p": 0.0019,
+   "market_last": 0.02,
+   "volume": 0.02
   }
  ],
  "history": [
-  {
-   "date": "2026-09-27",
-   "aaa": 4.4798
-  },
   {
    "date": "2026-09-28",
    "aaa": 4.4768
@@ -488,6 +484,10 @@
   {
    "date": "2026-12-25",
    "aaa": 3.3492
+  },
+  {
+   "date": "2026-12-26",
+   "aaa": 3.3508
   }
  ],
  "scorecard": {
